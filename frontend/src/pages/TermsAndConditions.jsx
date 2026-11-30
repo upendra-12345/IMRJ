@@ -371,7 +371,7 @@ export default function TermsAndConditions() {
 
                   {/* Email Support */}
                   <a
-                    href="mailto:dasglobal08@gmail.com"
+                    href="mailto:journalsimrj@gmail.com"
                     className="group flex items-start gap-4"
                   >
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C6A45D] text-[#173D35] transition-transform group-hover:scale-110">
@@ -384,7 +384,7 @@ export default function TermsAndConditions() {
                       </p>
 
                       <p className="text-base text-white transition-colors group-hover:text-[#D7BD7D]">
-                        dasglobal08@gmail.com
+                        journalsimrj@gmail.com
                       </p>
                     </div>
                   </a>

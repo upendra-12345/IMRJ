@@ -37,8 +37,8 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email Us",
-      value: "dasglobal08@gmail.com",
-      link: "mailto:dasglobal08@gmail.com",
+      value: "journalsimrj@gmail.com",
+      link: "mailto:journalsimrj@gmail.com",
       description: "Send us your questions anytime.",
     },
     // {

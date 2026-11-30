@@ -193,10 +193,10 @@ function Footer() {
                 />
 
                 <a
-                  href="mailto:dasglobal08@gmail.com"
+                  href="mailto: journalsimrj@gmail.com"
                   className="text-sm text-[#777D76] hover:text-[#173D35] transition break-all"
                 >
-                  dasglobal08@gmail.com
+                  journalsimrj@gmail.com
                 </a>
 
               </div>
