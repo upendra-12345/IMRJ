@@ -611,7 +611,7 @@ export default function PrivacyPolicy() {
                 </p>
 
                 <p className="text-base text-white transition-colors group-hover:text-[#D7BD7D]">
-                  journalsimrj@gmail.com
+                  imrjeditor@gmail.com
                </p>
               </div>
             </a>
