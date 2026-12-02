@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { v2 as cloudinary } from "cloudinary";
 
 // ==========================================
-// CLOUDINARY FILE CLEANUP
+// HELPER: CLOUDINARY FILE CLEANUP
 // ==========================================
 
 const deleteCloudinaryFile = async (publicId) => {
@@ -21,10 +21,31 @@ const deleteCloudinaryFile = async (publicId) => {
 };
 
 // ==========================================
+// HELPER: PUBLIC RESPONSE CACHING
+// ==========================================
+
+const setPublicCache = (res) => {
+  res.set(
+    "Cache-Control",
+    "public, max-age=60, stale-while-revalidate=120"
+  );
+};
+
+// ==========================================
+// HELPER: SAFE SEARCH REGEX
+// ==========================================
+
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+// ==========================================
 // 1. CREATE RESEARCH PAPER SUBMISSION
 // ==========================================
 
 const createSubmission = async (req, res) => {
+  let uploadedPublicId = null;
+
   try {
     const {
       title,
@@ -38,9 +59,9 @@ const createSubmission = async (req, res) => {
       keywords,
     } = req.body;
 
-    // ==========================================
-    // REQUIRED FIELD VALIDATION
-    // ==========================================
+    // --------------------------------------
+    // Required field validation
+    // --------------------------------------
 
     const requiredFields = {
       title,
@@ -61,13 +82,39 @@ const createSubmission = async (req, res) => {
       }
     }
 
-    // ==========================================
-    // EMAIL VALIDATION
-    // ==========================================
+    // --------------------------------------
+    // Optional field validation
+    // --------------------------------------
+
+    const optionalFields = {
+      email,
+      phone,
+      institution,
+      department,
+    };
+
+    for (const [field, value] of Object.entries(optionalFields)) {
+      if (
+        value !== undefined &&
+        value !== null &&
+        typeof value !== "string"
+      ) {
+        await deleteCloudinaryFile(req.file?.filename);
+
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${field}.`,
+        });
+      }
+    }
+
+    // --------------------------------------
+    // Email validation
+    // --------------------------------------
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (email && !emailRegex.test(email.trim())) {
+    if (email?.trim() && !emailRegex.test(email.trim())) {
       await deleteCloudinaryFile(req.file?.filename);
 
       return res.status(400).json({
@@ -76,9 +123,9 @@ const createSubmission = async (req, res) => {
       });
     }
 
-    // ==========================================
-    // FILE VALIDATION
-    // ==========================================
+    // --------------------------------------
+    // Manuscript validation
+    // --------------------------------------
 
     if (!req.file) {
       return res.status(400).json({
@@ -87,12 +134,13 @@ const createSubmission = async (req, res) => {
       });
     }
 
-    // Cloudinary file details
     const cloudinaryUrl = req.file.path;
     const cloudinaryPublicId = req.file.filename;
 
+    uploadedPublicId = cloudinaryPublicId;
+
     if (!cloudinaryUrl || !cloudinaryPublicId) {
-      await deleteCloudinaryFile(cloudinaryPublicId);
+      await deleteCloudinaryFile(uploadedPublicId);
 
       return res.status(400).json({
         success: false,
@@ -100,9 +148,9 @@ const createSubmission = async (req, res) => {
       });
     }
 
-    // ==========================================
-    // GENERATE SUBMISSION ID
-    // ==========================================
+    // --------------------------------------
+    // Generate unique submission ID
+    // --------------------------------------
 
     const submissionId =
       `IMRJ-${new Date().getFullYear()}-${crypto
@@ -110,9 +158,9 @@ const createSubmission = async (req, res) => {
         .slice(0, 6)
         .toUpperCase()}`;
 
-    // ==========================================
-    // SAVE SUBMISSION TO MONGODB
-    // ==========================================
+    // --------------------------------------
+    // Save submission
+    // --------------------------------------
 
     const submission = await Submission.create({
       submissionId,
@@ -135,20 +183,13 @@ const createSubmission = async (req, res) => {
 
       keywords: keywords.trim(),
 
-      // ==========================================
-      // CLOUDINARY MANUSCRIPT INFORMATION
-      // ==========================================
-
       paperFile: {
         originalName: req.file.originalname,
 
-        // Cloudinary public ID
         publicId: cloudinaryPublicId,
 
-        // Compatibility with existing code
         storedName: cloudinaryPublicId,
 
-        // Cloudinary secure URL
         path: cloudinaryUrl,
 
         url: cloudinaryUrl,
@@ -167,9 +208,9 @@ const createSubmission = async (req, res) => {
       publishedAt: null,
     });
 
-    // ==========================================
-    // SUCCESS RESPONSE
-    // ==========================================
+    // Database save successful.
+    // Do not delete the Cloudinary file.
+    uploadedPublicId = null;
 
     return res.status(201).json({
       success: true,
@@ -178,21 +219,21 @@ const createSubmission = async (req, res) => {
 
       submission: {
         submissionId: submission.submissionId,
-
         title: submission.title,
-
         authorName: submission.authorName,
-
         email: submission.email,
-
         status: submission.status,
-
         createdAt: submission.createdAt,
       },
     });
   } catch (error) {
-    // Delete uploaded file if database save fails
-    await deleteCloudinaryFile(req.file?.filename);
+    // --------------------------------------
+    // Cleanup uploaded file on failure
+    // --------------------------------------
+
+    if (uploadedPublicId) {
+      await deleteCloudinaryFile(uploadedPublicId);
+    }
 
     console.error("Submission Error:", error);
 
@@ -205,6 +246,7 @@ const createSubmission = async (req, res) => {
 
 // ==========================================
 // 2. GET ALL SUBMISSIONS (ADMIN)
+// SEARCH + PAGINATION
 // ==========================================
 
 const getAllSubmissions = async (req, res) => {
@@ -218,15 +260,21 @@ const getAllSubmissions = async (req, res) => {
 
     const filter = {};
 
-    // Filter by status
+    // --------------------------------------
+    // Status filter
+    // --------------------------------------
+
     if (status && status !== "All") {
       filter.status = status;
     }
 
-    // Search submissions
-    if (search) {
+    // --------------------------------------
+    // Search filter
+    // --------------------------------------
+
+    if (search?.trim()) {
       const searchRegex = new RegExp(
-        search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        escapeRegex(search.trim()),
         "i"
       );
 
@@ -238,20 +286,36 @@ const getAllSubmissions = async (req, res) => {
       ];
     }
 
-    const pageNumber = Math.max(1, Number(page) || 1);
+    // --------------------------------------
+    // Pagination
+    // --------------------------------------
+
+    const pageNumber = Math.max(
+      1,
+      parseInt(page, 10) || 1
+    );
 
     const pageSize = Math.min(
       100,
-      Math.max(1, Number(limit) || 10)
+      Math.max(1, parseInt(limit, 10) || 10)
     );
 
-    const total = await Submission.countDocuments(filter);
+    const skip = (pageNumber - 1) * pageSize;
 
-    const submissions = await Submission.find(filter)
-      .select("-paperFile.path")
-      .sort({ createdAt: -1 })
-      .skip((pageNumber - 1) * pageSize)
-      .limit(pageSize);
+    // --------------------------------------
+    // Execute queries in parallel
+    // --------------------------------------
+
+    const [total, submissions] = await Promise.all([
+      Submission.countDocuments(filter),
+
+      Submission.find(filter)
+        .select("-paperFile.path -paperFile.url")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(pageSize)
+        .lean(),
+    ]);
 
     return res.status(200).json({
       success: true,
@@ -280,7 +344,8 @@ const getAllSubmissions = async (req, res) => {
 
 const getSubmissionById = async (req, res) => {
   try {
-    const submission = await Submission.findById(req.params.id);
+    const submission = await Submission.findById(req.params.id)
+      .lean();
 
     if (!submission) {
       return res.status(404).json({
@@ -304,12 +369,14 @@ const getSubmissionById = async (req, res) => {
 };
 
 // ==========================================
-// 4. DOWNLOAD RESEARCH PAPER (ADMIN)
+// 4. DOWNLOAD MANUSCRIPT (ADMIN)
 // ==========================================
 
 const downloadSubmission = async (req, res) => {
   try {
-    const submission = await Submission.findById(req.params.id);
+    const submission = await Submission.findById(req.params.id)
+      .select("paperFile")
+      .lean();
 
     if (!submission) {
       return res.status(404).json({
@@ -318,7 +385,9 @@ const downloadSubmission = async (req, res) => {
       });
     }
 
-    const fileUrl = submission.paperFile?.url;
+    const fileUrl =
+      submission.paperFile?.url ||
+      submission.paperFile?.path;
 
     if (!fileUrl) {
       return res.status(404).json({
@@ -327,8 +396,7 @@ const downloadSubmission = async (req, res) => {
       });
     }
 
-    // Redirect to Cloudinary manuscript
-    return res.redirect(fileUrl);
+    return res.redirect(302, fileUrl);
   } catch (error) {
     console.error("Download Submission Error:", error);
 
@@ -356,7 +424,10 @@ const updateSubmissionStatus = async (req, res) => {
       "Rejected",
     ];
 
+    // --------------------------------------
     // Validate status
+    // --------------------------------------
+
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -364,7 +435,10 @@ const updateSubmissionStatus = async (req, res) => {
       });
     }
 
+    // --------------------------------------
     // Find submission
+    // --------------------------------------
+
     const existingSubmission = await Submission.findById(id);
 
     if (!existingSubmission) {
@@ -374,28 +448,30 @@ const updateSubmissionStatus = async (req, res) => {
       });
     }
 
-    // Automatically publish accepted papers
-    let publishedAt = null;
+    // --------------------------------------
+    // Publication date
+    // --------------------------------------
 
     if (status === "Accepted") {
-      publishedAt =
-        existingSubmission.publishedAt || new Date();
+      const publicationDate =
+      existingSubmission.publishedAt ||
+      existingSubmission.publicationDate ||
+      new Date();
+
+      existingSubmission.publishedAt = publicationDate;
+      existingSubmission.publicationDate = publicationDate;
+    } else {
+      existingSubmission.publishedAt = null;
+      existingSubmission.publicationDate = null;
     }
 
-    // Update only status and publishedAt
-    const updatedSubmission = await Submission.findByIdAndUpdate(
-      id,
-      {
-        $set: {
-          status,
-          publishedAt,
-        },
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    // --------------------------------------
+    // Update status
+    // --------------------------------------
+
+    existingSubmission.status = status;
+
+    await existingSubmission.save();
 
     return res.status(200).json({
       success: true,
@@ -405,7 +481,7 @@ const updateSubmissionStatus = async (req, res) => {
           ? "Research paper accepted and published successfully!"
           : "Submission status updated successfully.",
 
-      submission: updatedSubmission,
+      submission: existingSubmission,
     });
   } catch (error) {
     console.error("Update Status Error:", error);
@@ -428,12 +504,22 @@ const getCurrentIssuePapers = async (req, res) => {
       status: "Accepted",
       publishedAt: { $ne: null },
     })
-      .select("-email -phone -paperFile")
-      .sort({ publishedAt: -1 });
+      .select(
+        "-email -phone -institution -department -paperFile"
+      )
+      .sort({
+        publishedAt: -1,
+        _id: -1,
+      })
+      .lean();
+
+    setPublicCache(res);
 
     return res.status(200).json({
       success: true,
+
       count: papers.length,
+
       papers,
     });
   } catch (error) {
@@ -447,21 +533,72 @@ const getCurrentIssuePapers = async (req, res) => {
 };
 
 // ==========================================
-// 7. GET ALL PUBLISHED PAPERS (ARCHIVES)
+// 7. GET PUBLISHED PAPERS (ARCHIVES)
+// SUPPORTS YEAR FILTERING
 // ==========================================
 
 const getArchivePapers = async (req, res) => {
   try {
-    const papers = await Submission.find({
+    const { year } = req.query;
+
+    const filter = {
       status: "Accepted",
       publishedAt: { $ne: null },
-    })
-      .select("-email -phone -paperFile")
-      .sort({ publishedAt: -1 });
+    };
+
+    // --------------------------------------
+    // Optional year filter
+    // Example: /api/submissions/archives?year=2026
+    // --------------------------------------
+
+    if (year !== undefined) {
+      if (!/^\d{4}$/.test(year)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid archive year.",
+        });
+      }
+
+      const selectedYear = Number(year);
+
+      if (selectedYear < 1900 || selectedYear > 9999) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid archive year.",
+        });
+      }
+
+      const startDate = new Date(selectedYear, 0, 1);
+
+      const endDate = new Date(selectedYear + 1, 0, 1);
+
+      filter.publishedAt = {
+        $gte: startDate,
+        $lt: endDate,
+      };
+    }
+
+    // --------------------------------------
+    // Fetch published papers
+    // --------------------------------------
+
+    const papers = await Submission.find(filter)
+      .select(
+        "-email -phone -institution -department -paperFile"
+      )
+      .sort({
+        publishedAt: -1,
+        _id: -1,
+      })
+      .lean();
+
+    setPublicCache(res);
 
     return res.status(200).json({
       success: true,
+
       count: papers.length,
+
       papers,
     });
   } catch (error) {
@@ -480,12 +617,15 @@ const getArchivePapers = async (req, res) => {
 
 const downloadPublishedPaper = async (req, res) => {
   try {
-    // Find published paper
     const submission = await Submission.findOne({
       _id: req.params.id,
+
       status: "Accepted",
+
       publishedAt: { $ne: null },
-    });
+    })
+      .select("paperFile")
+      .lean();
 
     if (!submission) {
       return res.status(404).json({
@@ -494,8 +634,9 @@ const downloadPublishedPaper = async (req, res) => {
       });
     }
 
-    // Get Cloudinary URL
-    const fileUrl = submission.paperFile?.url;
+    const fileUrl =
+      submission.paperFile?.url ||
+      submission.paperFile?.path;
 
     if (!fileUrl) {
       return res.status(404).json({
@@ -504,8 +645,7 @@ const downloadPublishedPaper = async (req, res) => {
       });
     }
 
-    // Redirect to Cloudinary
-    return res.redirect(fileUrl);
+    return res.redirect(302, fileUrl);
   } catch (error) {
     console.error("Published Paper Access Error:", error);
 
