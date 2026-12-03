@@ -21,8 +21,7 @@ const allowedOrigins = [
   "https://imrj.vercel.app",
   "https://www.imrjs.com",
   "https://imrjs.com",
-  "https://imrj.org",
-  "https://www.imrj.org",
+  
 ];
 
 const corsOptions = {
