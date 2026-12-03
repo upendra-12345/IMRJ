@@ -12,55 +12,58 @@ import {
   GraduationCap,
   ArrowUpRight,
   Quote,
+  Cpu,
+  Leaf,
   Sparkles,
   BookMarked,
   Lightbulb,
   ShieldCheck,
   FileText,
+  TrendingUp
 } from "lucide-react";
 
 // RESEARCH AREAS
 const researchAreas = [
   {
-    title: "Computer Science",
+    title: "Technology, AI & Operations",
     description:
-      "Exploring emerging technologies, artificial intelligence, data science, and software innovation.",
-    icon: Code,
+      "Research covering artificial intelligence, machine learning, information technology, software development, automation, data science, and operational management.",
+    icon: Cpu,
     number: "01",
   },
   {
-    title: "Management",
+    title: "General Business & Strategy",
     description:
-      "Advancing modern business strategies, leadership, entrepreneurship, and organizational studies.",
+      "Research covering business management, organizational strategies, entrepreneurship, business development, innovation, and strategic decision-making..",
     icon: Briefcase,
     number: "02",
   },
   {
-    title: "Education",
+    title: "Marketing & Consumer Behavior",
     description:
-      "Discovering innovative approaches to teaching, learning, and educational development.",
-    icon: GraduationCap,
+      "Research exploring digital marketing, advertising, branding, consumer psychology, market research, customer satisfaction, and buying behavior.",
+    icon: TrendingUp,
     number: "03",
   },
   {
-    title: "Science & Technology",
+    title: " Human Resources & Leadership",
     description:
-      "Sharing scientific discoveries and technological advancements across disciplines.",
-    icon: Microscope,
+      "Research related to human resource management, employee engagement, organizational behavior, leadership, workplace culture, and talent development.",
+    icon: Users,
     number: "04",
   },
   {
-    title: "Health Sciences",
+    title: "Healthcare & Hospital Management",
     description:
-      "Promoting research that contributes to healthcare, wellness, and medical innovation.",
+      "Research related to healthcare services, hospital administration, public health, healthcare technology, medical management, and patient care systems.",
     icon: HeartPulse,
     number: "05",
   },
   {
-    title: "Social Sciences",
+    title: "Sustainability & ESG",
     description:
-      "Understanding society, human behaviour, culture, and contemporary social challenges.",
-    icon: Users,
+      "Research focusing on environmental sustainability, climate change, renewable energy, corporate social responsibility, and environmental, social, and governance (ESG) practices.",
+    icon: Leaf,
     number: "06",
   },
 ];
@@ -127,9 +130,42 @@ const Home = () => {
 
         <div className="absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full border border-white/10" />
 
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-16 px-6 py-24 md:px-10 lg:grid-cols-2">
+        {/* FLOATING ANIMATION ELEMENTS */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          {/* Green Floating Orb */}
+          <div className="imrj-orb imrj-orb-green imrj-float-slow left-[8%] top-[15%] h-40 w-40" />
 
-          {/* HERO CONTENT */}
+          {/* Gold Floating Orb */}
+          <div className="imrj-orb imrj-orb-gold imrj-float-medium right-[15%] top-[20%] h-32 w-32" />
+
+          {/* Small Floating Particles */}
+          <div className="imrj-particle left-[12%] top-[35%]" />
+
+          <div
+            className="imrj-particle left-[42%] top-[18%]"
+            style={{ animationDelay: "2s" }}
+          />
+
+          <div
+            className="imrj-particle right-[12%] top-[55%]"
+            style={{ animationDelay: "1s" }}
+          />
+
+          <div
+            className="imrj-particle right-[38%] bottom-[15%]"
+            style={{ animationDelay: "3s" }}
+          />
+
+          {/* Floating Ring */}
+          <div className="imrj-float-fast absolute right-[8%] bottom-[15%] h-24 w-24 rounded-full border border-[#D1BC91]/20" />
+        </div>
+
+        {/* HERO CONTENT */}
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-16 px-6 py-24 md:px-10 lg:grid-cols-2">
+
           <div className="animate-fade-up text-white">
 
             <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#D1BC91]/40 bg-white/10 px-5 py-2.5 backdrop-blur-md">
@@ -464,9 +500,35 @@ const Home = () => {
       </section>
 
       {/* ================= RESEARCH AREAS ================= */}
-      <section className="px-6 py-24 md:px-10 lg:py-32">
+      <section className="relative overflow-hidden px-6 py-24 md:px-10 lg:py-32">
 
-        <div className="mx-auto max-w-7xl">
+        {/* FLOATING BACKGROUND ELEMENTS */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+
+          <div className="imrj-orb imrj-orb-green imrj-float-slow -left-16 top-[10%] h-52 w-52" />
+
+          <div className="imrj-orb imrj-orb-gold imrj-float-medium right-[5%] top-[35%] h-44 w-44" />
+
+          <div className="imrj-particle left-[20%] top-[20%]" />
+
+          <div
+            className="imrj-particle right-[25%] top-[15%]"
+            style={{ animationDelay: "2s" }}
+          />
+
+          <div
+            className="imrj-particle left-[55%] bottom-[15%]"
+            style={{ animationDelay: "3s" }}
+          />
+
+          <div className="imrj-float-fast absolute right-[12%] bottom-[10%] h-28 w-28 rounded-full border border-[#B89B64]/20" />
+
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl">
 
           <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
 
@@ -562,7 +624,7 @@ const Home = () => {
 
         <div className="absolute inset-0 bg-gradient-to-r from-[#102D26]/95 to-[#173D35]/85" />
 
-        <div className="relative mx-auto max-w-5xl text-center">
+        <div className="relative z-10 mx-auto max-w-5xl text-center">
 
           <Quote
             size={48}
@@ -753,11 +815,38 @@ const Home = () => {
       {/* ================= FINAL CTA ================= */}
       <section className="relative overflow-hidden bg-[#173D35] px-6 py-24 md:px-10">
 
+        {/* ORIGINAL DECORATIVE CIRCLES */}
         <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
 
         <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border border-white/10" />
 
-        <div className="relative mx-auto max-w-5xl text-center">
+        {/* FLOATING ANIMATION ELEMENTS */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+
+          <div className="imrj-orb imrj-orb-green imrj-float-slow left-[10%] top-[15%] h-44 w-44" />
+
+          <div className="imrj-orb imrj-orb-gold imrj-float-medium right-[12%] bottom-[10%] h-40 w-40" />
+
+          <div className="imrj-particle left-[25%] top-[25%]" />
+
+          <div
+            className="imrj-particle right-[30%] top-[20%]"
+            style={{ animationDelay: "2s" }}
+          />
+
+          <div
+            className="imrj-particle right-[15%] top-[65%]"
+            style={{ animationDelay: "1s" }}
+          />
+
+          <div className="imrj-float-fast absolute left-[8%] bottom-[15%] h-28 w-28 rounded-full border border-[#D1BC91]/20" />
+
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-5xl text-center">
 
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-[#D1BC91]">
             Share Your Knowledge
