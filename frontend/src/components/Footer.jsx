@@ -193,10 +193,10 @@ function Footer() {
                 />
 
                 <a
-                  href="mailto: imrjeditor@gmail.com"
+                  href="mailto: support@imrjs.com"
                   className="text-sm text-[#777D76] hover:text-[#173D35] transition break-all"
                 >
-                  imrjeditor@gmail.com
+                  support@imrjs.com
                 </a>
 
               </div>

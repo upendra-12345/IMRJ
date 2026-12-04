@@ -139,12 +139,12 @@ const reviewers = [
 
 const categories = [
   "All",
-  "Computer Science",
-  "Engineering",
-  "Management",
-  "Education",
-  "Science",
-  "Health Sciences",
+  "Strategy & Governance",
+  "Finance & Accounting",
+  "AI & Business Analytics",
+  "Marketing & HRM",
+  "Sustainability & ESG",
+  "Healthcare Management",
 ];
 
 function Reviewers() {
@@ -205,12 +205,12 @@ function Reviewers() {
 
           <div className="reviewers-hero-stats">
             <div>
-              <strong>{reviewers.length}+</strong>
-              <span>Sample Profiles</span>
+              <strong>{reviewers.length}</strong>
+              <span>Reviewers Profiles</span>
             </div>
 
             <div>
-              <strong>10</strong>
+              <strong>9</strong>
               <span>Countries</span>
             </div>
 

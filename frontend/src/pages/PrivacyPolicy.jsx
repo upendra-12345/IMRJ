@@ -598,7 +598,7 @@ export default function PrivacyPolicy() {
 
               {/* Email Support */}
             <a
-               href="journalsimrj@gmail.com"
+               href="support@imrjs.com"
                className="group flex items-start gap-4"
               >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C6A45D] text-[#173D35] transition-transform group-hover:scale-110">
@@ -611,7 +611,7 @@ export default function PrivacyPolicy() {
                 </p>
 
                 <p className="text-base text-white transition-colors group-hover:text-[#D7BD7D]">
-                  imrjeditor@gmail.com
+                  support@imrjs.com
                </p>
               </div>
             </a>
