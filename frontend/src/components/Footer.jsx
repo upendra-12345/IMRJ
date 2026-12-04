@@ -225,7 +225,9 @@ function Footer() {
                 />
 
                 <span className="text-sm text-[#777D76]">
-                  Mumbai, Maharashtra, India
+                   
+                 Mathuradas Mill Compound, Senapati Bapat Marg	Lower Parel,
+                  Mumbai, Maharashtra, 400013
                 </span>
 
               </div>

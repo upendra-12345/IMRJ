@@ -51,7 +51,7 @@ const Contact = () => {
     {
       icon: MapPin,
       title: "Our Location",
-      value: "Mumbai, Maharashtra",
+      value: "Mathuradas Mill Compound, Senapati Bapat Marg	Lower Parel,Mumbai, Maharashtra, 400013",
       link: "https://maps.google.com/?q=Mumbai+Maharashtra",
       description: "India",
     },
