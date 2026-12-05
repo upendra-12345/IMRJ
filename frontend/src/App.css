@@ -137,3 +137,199 @@ a {
     animation: none !important;
   }
 }
+
+/* ==========================================
+   IMRJ PREMIUM GOLDEN MARQUEE
+========================================== */
+
+.imrj-message-window {
+  position: relative;
+  width: 100%;
+  height: 72px;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1.5px solid #D1BC91;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    110deg,
+    #173D35 0%,
+    #24574A 50%,
+    #173D35 100%
+  );
+
+  box-shadow:
+    0 0 8px rgba(209, 188, 145, 0.45),
+    0 8px 25px rgba(23, 61, 53, 0.25),
+    inset 0 0 20px rgba(209, 188, 145, 0.12);
+}
+
+/* Golden animated shine */
+
+.imrj-message-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.20) 50%,
+    transparent 85%
+  );
+
+  transform: translateX(-100%);
+  animation: imrj-marquee-shine 4s infinite;
+
+  pointer-events: none;
+}
+
+/* Golden top and bottom accents */
+
+.imrj-message-window::after {
+  content: "";
+  position: absolute;
+
+  left: 12%;
+  right: 12%;
+  top: 0;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #F3DCA8,
+    transparent
+  );
+
+  box-shadow: 0 0 10px #D1BC91;
+}
+
+/* Individual messages */
+
+.imrj-message {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 15px;
+
+  color: #FFF1CC;
+
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+
+  letter-spacing: 1.4px;
+  text-align: center;
+  white-space: nowrap;
+
+  text-shadow:
+    0 0 5px rgba(243, 220, 168, 0.6),
+    0 0 15px rgba(209, 188, 145, 0.35);
+
+  opacity: 0;
+  transform: translateX(100%);
+
+  animation: imrj-message-slide 16s infinite;
+}
+
+/* Message timing */
+
+.imrj-message:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.imrj-message:nth-child(2) {
+  animation-delay: 4s;
+}
+
+.imrj-message:nth-child(3) {
+  animation-delay: 8s;
+}
+
+.imrj-message:nth-child(4) {
+  animation-delay: 12s;
+}
+
+/* Right-to-left animation */
+
+@keyframes imrj-message-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  5% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  25% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+/* Shine animation */
+
+@keyframes imrj-marquee-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  50%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Mobile responsive */
+
+@media (max-width: 640px) {
+  .imrj-message-window {
+    height: 60px;
+  }
+
+  .imrj-message {
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    white-space: normal;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .imrj-message-window::before {
+    animation: none;
+  }
+
+  .imrj-message {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .imrj-message:first-child {
+    opacity: 1;
+  }
+}

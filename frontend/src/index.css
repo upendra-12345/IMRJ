@@ -112,6 +112,43 @@ body {
   animation: heroZoom 20s ease-in-out infinite alternate;
 }
 
+/* Hero message moving from right to left */
+@keyframes imrj-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.imrj-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.imrj-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: imrj-marquee-scroll 28s linear infinite;
+}
+
+.imrj-marquee-message {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  padding-right: 2rem;
+  color: #e5d7b8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.75;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
