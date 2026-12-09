@@ -232,6 +232,7 @@ const Home = () => {
   const [latestPaper, setLatestPaper] = useState(null);
   const [loadingIssue, setLoadingIssue] = useState(true);
   const [issueError, setIssueError] = useState("");
+  const [coverTilt, setCoverTilt] = useState({ x: 0, y: 0 });
 
   // =====================================================
   // FETCH LATEST PUBLISHED PAPER
@@ -301,14 +302,114 @@ const Home = () => {
       ===================================================== */}
 
       <style>{`
+        @keyframes imrj-journal-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+
+        .imrj-journal-float {
+          animation: imrj-journal-float 6s ease-in-out infinite;
+        }
+
+        @keyframes imrj-satellite-orbit {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        .imrj-orbit-scene {
+          position: absolute;
+          z-index: 0;
+          inset: 0;
+          opacity: 0.72;
+          pointer-events: none;
+        }
+
+        .imrj-orbit-unit {
+          position: absolute;
+          width: clamp(230px, 30vw, 390px);
+          aspect-ratio: 1;
+        }
+
+        .imrj-orbit-unit-left { left: 1%; top: 8%; }
+        .imrj-orbit-unit-center { left: 34%; top: 42%; width: clamp(190px, 24vw, 310px); }
+        .imrj-orbit-unit-right { right: 0; top: 3%; }
+
+        .imrj-orbit-ring {
+          position: absolute;
+          inset: 13%;
+          border: 1px solid rgba(229, 215, 184, 0.48);
+          border-radius: 50%;
+          transform: rotateX(66deg) rotateZ(-22deg);
+          box-shadow: 0 0 22px rgba(209, 188, 145, 0.12), inset 0 0 16px rgba(209, 188, 145, 0.05);
+        }
+
+        .imrj-orbit-emblem {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          display: grid;
+          width: 23%;
+          aspect-ratio: 1;
+          place-items: center;
+          border: 1px solid rgba(243, 220, 168, 0.76);
+          border-radius: 50%;
+          color: #F3DCA8;
+          background: radial-gradient(circle at 35% 30%, rgba(74, 119, 97, 0.96), rgba(23, 61, 53, 0.98) 70%);
+          box-shadow: 0 0 30px rgba(209, 188, 145, 0.22), inset 0 0 18px rgba(243, 220, 168, 0.1);
+          transform: translate(-50%, -50%);
+        }
+
+        .imrj-orbit-emblem svg { width: 34%; height: 34%; stroke-width: 1.5; }
+
+        .imrj-orbit-path {
+          position: absolute;
+          inset: 0;
+          animation: imrj-satellite-orbit 18s linear infinite;
+        }
+
+        .imrj-orbit-unit-center .imrj-orbit-path { animation-duration: 14s; animation-direction: reverse; }
+        .imrj-orbit-unit-right .imrj-orbit-path { animation-duration: 22s; }
+
+        .imrj-satellite {
+          position: absolute;
+          top: 3%;
+          left: 50%;
+          display: grid;
+          width: 34px;
+          height: 38px;
+          place-items: center;
+          border: 1px solid rgba(243, 220, 168, 0.72);
+          border-radius: 4px 4px 7px 4px;
+          color: #173D35;
+          background: linear-gradient(145deg, #FFF8E8, #D9C79D);
+          box-shadow: 0 5px 14px rgba(10, 30, 25, 0.3), 0 0 12px rgba(243, 220, 168, 0.35);
+          transform: translateX(-50%);
+        }
+
+        .imrj-satellite svg { width: 19px; height: 19px; stroke-width: 1.6; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .imrj-journal-float { animation: none; }
+          .imrj-orbit-path { animation: none; }
+        }
+
+        @media (max-width: 640px) {
+          .imrj-orbit-scene { opacity: 0.58; }
+          .imrj-orbit-unit { width: 58vw; }
+          .imrj-orbit-unit-left { left: -16%; top: 5%; }
+          .imrj-orbit-unit-center { left: 32%; top: 45%; width: 46vw; }
+          .imrj-orbit-unit-right { right: -17%; top: 10%; }
+        }
+
         .imrj-message-window {
           position: relative;
-          height: 58px;
+          height: 68px;
           width: 100%;
           overflow: hidden;
-          border-top: 1px solid rgba(209, 188, 145, 0.35);
-          border-bottom: 1px solid rgba(209, 188, 145, 0.35);
-          background: rgba(255, 255, 255, 0.055);
+          border: 1px solid rgba(243, 220, 168, 0.78);
+          border-radius: 14px;
+          background: linear-gradient(120deg, #102D26 0%, #24574A 52%, #102D26 100%);
+          box-shadow: 0 8px 24px rgba(16, 45, 38, 0.24), inset 0 0 18px rgba(243, 220, 168, 0.1);
         }
 
         .imrj-message {
@@ -317,14 +418,15 @@ const Home = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0 10px;
-          color: #E5D7B8;
+          padding: 0 14px;
+          color: #FFF1CC;
           font-family: Georgia, serif;
-          font-size: 14px;
-          font-weight: 600;
-          letter-spacing: 0.09em;
+          font-size: 16px;
+          font-weight: 800;
+          letter-spacing: 0.075em;
           text-align: center;
           white-space: nowrap;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(243, 220, 168, 0.45);
           opacity: 0;
           transform: translateX(100%);
           animation: imrj-message-slide 16s infinite;
@@ -375,12 +477,13 @@ const Home = () => {
 
         @media (max-width: 640px) {
           .imrj-message-window {
-            height: 50px;
+            height: 58px;
+            border-radius: 12px;
           }
 
           .imrj-message {
-            font-size: 11px;
-            letter-spacing: 0.035em;
+            font-size: 12px;
+            letter-spacing: 0.045em;
             white-space: normal;
           }
         }
@@ -426,6 +529,22 @@ const Home = () => {
         <div className="absolute -right-40 -top-40 h-[550px] w-[550px] rounded-full border border-white/10" />
 
         <div className="absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full border border-white/10" />
+
+        <div className="imrj-orbit-scene" aria-hidden="true">
+          {[
+            { position: "left", Icon: Globe },
+            { position: "center", Icon: BookOpen },
+            { position: "right", Icon: Microscope },
+          ].map(({ position, Icon }) => (
+            <div key={position} className={`imrj-orbit-unit imrj-orbit-unit-${position}`}>
+              <div className="imrj-orbit-ring" />
+              <div className="imrj-orbit-emblem"><Icon aria-hidden="true" /></div>
+              <div className="imrj-orbit-path">
+                <div className="imrj-satellite"><FileText aria-hidden="true" /></div>
+              </div>
+            </div>
+          ))}
+        </div>
 
         {/* FLOATING ANIMATIONS */}
 
@@ -609,13 +728,33 @@ const Home = () => {
 
             {/* JOURNAL COVER */}
 
-            <div className="relative animate-float">
+            <div
+              className="relative imrj-journal-float"
+              style={{ perspective: "1200px" }}
+              onPointerMove={(event) => {
+                if (event.pointerType !== "mouse") return;
+                const bounds = event.currentTarget.getBoundingClientRect();
+                const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+                const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+                setCoverTilt({ x: x * 8, y: y * -8 });
+              }}
+              onPointerLeave={() => setCoverTilt({ x: 0, y: 0 })}
+            >
 
               <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-[#D1BC91]/30" />
 
               <div className="absolute -bottom-10 -left-10 h-48 w-48 rounded-full bg-[#B89B64]/10 blur-3xl" />
 
-              <div className="relative rotate-2 border border-[#D1BC91]/40 bg-[#FAF9F6] p-3 shadow-2xl transition-transform duration-700 hover:rotate-0">
+              <div
+                className="relative border border-[#D1BC91]/40 bg-[#FAF9F6] p-3 shadow-2xl"
+                style={{
+                  transform: `rotateX(${coverTilt.y}deg) rotateY(${coverTilt.x}deg) rotateZ(-2deg)`,
+                  transition: coverTilt.x || coverTilt.y
+                    ? "transform 120ms ease-out"
+                    : "transform 500ms ease-out",
+                  transformStyle: "preserve-3d",
+                }}
+              >
 
                 <div className="flex min-h-[480px] flex-col border border-[#B89B64]/50 p-7 sm:p-9">
 
