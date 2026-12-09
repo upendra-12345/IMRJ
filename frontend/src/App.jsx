@@ -16,6 +16,10 @@ import SubmitManuscript from "./pages/SubmitManuscript";
 import ArchiveYear from "./pages/ArchiveYear";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
+import PublisherInformation from "./pages/PublisherInformation";
+import PeerReviewPolicy from "./pages/PeerReviewPolicy";
+import OpenAccessPolicy from "./pages/OpenAccessPolicy";
+import CopyrightLicensing from "./pages/CopyrightLicensing";
 // NEW AUTHOR PAGES
 import AuthorGuidelines from "./pages/AuthorGuidelines";
 import PublicationEthics from "./pages/PublicationEthics";
@@ -51,17 +55,20 @@ function App() {
       <Route path="/editorial-board" element={<PublicLayout><EditorialBoard /></PublicLayout>} />
       <Route path="/reviewers" element={ <PublicLayout> <Reviewer /> </PublicLayout>  } />
   
- 
-
       <Route path="/current-issue" element={<PublicLayout><CurrentIssue /></PublicLayout>} />
 
       <Route path="/archives" element={<PublicLayout><Archives /></PublicLayout>} />
       <Route path="/archives/:year" element={<ArchiveYear />} />
 
       <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+      <Route path="/publisher-information" element={<PublisherInformation />} />
+      <Route path="/peer-review-policy" element={<PeerReviewPolicy />} />
+      <Route path="/open-access-policy" element={<OpenAccessPolicy />} />
+      <Route path="/copyright-licensing" element={<CopyrightLicensing />} />
+  
+  
 
-
-
+ 
       {/* ================= AUTHOR ROUTES ================= */}
 
       <Route
@@ -116,7 +123,6 @@ function App() {
           </AdminProtectedRoute>
         }
       />
-
 
       {/* ================= 404 PAGE ================= */}
 

@@ -288,7 +288,13 @@ function Footer() {
           </p>
 
           <div className="flex gap-6 text-xs text-white/65">
-
+            
+            <Link to="/publisher-information">
+              Publisher Information
+            </Link>
+            <Link to="/peer-review-policy">
+             Peer Review Policy
+            </Link>
             <Link
               to="/privacy-policy"
               className="hover:text-[#D1BC91] transition"
@@ -302,7 +308,9 @@ function Footer() {
             >
               Terms & Conditions
             </Link>
-
+            <Link to="/open-access-policy">  Open Access Policy </Link>
+            <Link to="/copyright-licensing"> Copyright & Licensing </Link>
+  
           </div>
 
         </div>
