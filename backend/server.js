@@ -1,14 +1,13 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 
 import connectDB from "./config/db.js";
 
 import submissionRoutes from "./routes/submissionRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
-
-dotenv.config();
+import ebookRoutes from "./routes/ebookRoutes.js";
 
 const app = express();
 
@@ -57,6 +56,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/submissions", submissionRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/ebooks", ebookRoutes);
 
 // =================================
 // DEFAULT ROUTE
