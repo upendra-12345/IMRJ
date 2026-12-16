@@ -31,6 +31,13 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 // Admin Protection
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 
+// EBOOK ROUTES
+import ManageEbooks from "./pages/admin/ManageEbooks";
+import AddEbook from "./pages/admin/AddEbook";
+import EditEbook from "./pages/admin/EditEbook";
+import Ebooks from "./pages/Ebooks";
+import EbookDetails from "./pages/EbookDetails";
+
 // Public Website Layout
 const PublicLayout = ({ children }) => {
   return (
@@ -65,6 +72,9 @@ function App() {
       <Route path="/peer-review-policy" element={<PeerReviewPolicy />} />
       <Route path="/open-access-policy" element={<OpenAccessPolicy />} />
       <Route path="/copyright-licensing" element={<CopyrightLicensing />} />
+
+      <Route path="/ebooks" element={<PublicLayout><Ebooks /></PublicLayout>} />
+      <Route path="/ebooks/:id" element={<PublicLayout><EbookDetails /></PublicLayout>} />
   
   
 
@@ -123,7 +133,11 @@ function App() {
           </AdminProtectedRoute>
         }
       />
-
+      
+      <Route  path="/admin/ebooks" element={  <AdminProtectedRoute> <ManageEbooks /> </AdminProtectedRoute>  } />
+      <Route path="/admin/ebooks/add" element={ <AdminProtectedRoute> <AddEbook />  </AdminProtectedRoute> } />
+      <Route path="/admin/ebooks/edit/:id" element={<AdminProtectedRoute><EditEbook /> </AdminProtectedRoute>} />
+   
       {/* ================= 404 PAGE ================= */}
 
       <Route

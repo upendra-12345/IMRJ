@@ -1,0 +1,351 @@
+/* ==========================================
+   EBOOK CARD
+========================================== */
+
+.ebook-card {
+    transition:
+        transform 0.5s ease,
+        box-shadow 0.5s ease,
+        border-color 0.5s ease;
+}
+
+.ebook-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(184, 155, 100, 0.55);
+
+    box-shadow:
+        0 20px 45px rgba(23, 61, 53, 0.10);
+}
+
+
+/* ==========================================
+   COVER STAGE
+========================================== */
+
+.ebook-cover-stage {
+    perspective: 1200px;
+    isolation: isolate;
+    --book-rotate-x: 2deg;
+    --book-rotate-y: -8deg;
+    --shine-x: 50%;
+    --shine-y: 50%;
+}
+
+
+/* ==========================================
+   AMBIENT GLOW
+========================================== */
+
+.ebook-ambient-glow {
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    border-radius: 50%;
+
+    background: rgba(184, 155, 100, 0.14);
+
+    filter: blur(65px);
+
+    transition: transform 0.7s ease;
+
+    pointer-events: none;
+}
+
+.ebook-card:hover .ebook-ambient-glow {
+    transform: scale(1.35);
+}
+
+
+/* ==========================================
+   DECORATIVE ORBITS
+========================================== */
+
+.ebook-orbit {
+    position: absolute;
+
+    border: 1px solid rgba(184, 155, 100, 0.12);
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.ebook-orbit-one {
+    width: 230px;
+    height: 230px;
+
+    top: -110px;
+    right: -80px;
+}
+
+.ebook-orbit-two {
+    width: 190px;
+    height: 190px;
+
+    bottom: -110px;
+    left: -70px;
+}
+
+
+/* ==========================================
+   BOOK SHADOW
+========================================== */
+
+.ebook-shadow {
+    position: absolute;
+
+    bottom: 28px;
+
+    width: 165px;
+    height: 20px;
+
+    border-radius: 50%;
+
+    background: rgba(23, 61, 53, 0.20);
+
+    filter: blur(13px);
+
+    transition:
+        width 0.5s ease,
+        opacity 0.5s ease;
+
+    pointer-events: none;
+}
+
+.ebook-card:hover .ebook-shadow {
+    width: 190px;
+    opacity: 0.75;
+}
+
+
+/* ==========================================
+   FLOATING ANIMATION
+========================================== */
+
+.ebook-float-wrapper {
+    position: relative;
+    z-index: 10;
+
+    animation: ebookFloat 4s ease-in-out infinite;
+
+    transition: transform 0.5s ease;
+
+    transform-style: preserve-3d;
+}
+
+@keyframes ebookFloat {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-9px);
+    }
+
+}
+
+
+/* ==========================================
+   3D BOOK
+========================================== */
+
+.ebook-book {
+    position: relative;
+
+    width: 175px;
+    height: 235px;
+
+    border-radius: 2px 5px 5px 2px;
+
+    transform-style: preserve-3d;
+
+    transform:
+        rotateX(var(--book-rotate-x))
+        rotateY(var(--book-rotate-y));
+
+    transition:
+        transform 0.15s ease-out;
+
+    box-shadow:
+        9px 12px 22px rgba(0, 0, 0, 0.20),
+        2px 3px 6px rgba(0, 0, 0, 0.12);
+
+    will-change: transform;
+}
+
+
+/* ==========================================
+   BOOK IMAGE
+========================================== */
+
+.ebook-book-image {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: 2px 5px 5px 2px;
+
+    transform: translateZ(1px);
+}
+
+
+/* ==========================================
+   BOOK SPINE
+========================================== */
+
+.ebook-spine {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 9px;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.28),
+            rgba(255, 255, 255, 0.12),
+            rgba(0, 0, 0, 0.10)
+        );
+
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+
+    transform: translateZ(3px);
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   BOOK PAGES EDGE
+========================================== */
+
+.ebook-pages-edge {
+    position: absolute;
+
+    top: 3px;
+    right: -4px;
+
+    width: 5px;
+    height: calc(100% - 6px);
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #eee9df 0px,
+            #d8d2c5 1px,
+            #f5f1e8 2px
+        );
+
+    transform: translateZ(-1px);
+
+    border-radius: 0 2px 2px 0;
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   DYNAMIC LIGHT REFLECTION
+========================================== */
+
+.ebook-shine {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 5;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at var(--shine-x) var(--shine-y),
+            rgba(255, 255, 255, 0.32),
+            rgba(255, 255, 255, 0.08) 25%,
+            transparent 65%
+        );
+
+    opacity: 0.55;
+
+    transition: opacity 0.3s ease;
+}
+
+.ebook-card:hover .ebook-shine {
+    opacity: 1;
+}
+
+
+/* ==========================================
+   SPARKLE
+========================================== */
+
+.ebook-sparkle {
+    position: absolute;
+
+    right: 25px;
+    bottom: 65px;
+
+    color: rgba(184, 155, 100, 0.65);
+
+    transition:
+        transform 0.5s ease,
+        opacity 0.5s ease;
+
+    pointer-events: none;
+}
+
+.ebook-card:hover .ebook-sparkle {
+    transform: rotate(45deg) scale(1.3);
+
+    opacity: 1;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (min-width: 640px) {
+
+    .ebook-book {
+        width: 190px;
+        height: 255px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ebook-float-wrapper {
+        animation: none;
+    }
+
+    .ebook-card,
+    .ebook-book,
+    .ebook-shine,
+    .ebook-sparkle {
+        transition: none;
+    }
+
+    .ebook-card:hover {
+        transform: none;
+    }
+
+}

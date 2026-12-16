@@ -1,0 +1,326 @@
+/* ==========================================
+   HERO BACKGROUND
+========================================== */
+
+.detail-orb {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(209, 188, 145, 0.12);
+    pointer-events: none;
+}
+
+.detail-orb-one {
+    width: 450px;
+    height: 450px;
+    top: -220px;
+    right: -100px;
+}
+
+.detail-orb-two {
+    width: 350px;
+    height: 350px;
+    bottom: -220px;
+    left: -100px;
+}
+
+.detail-grid {
+    background-image:
+        linear-gradient(rgba(255,255,255,.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.15) 1px, transparent 1px);
+
+    background-size: 45px 45px;
+}
+
+
+/* ==========================================
+   BOOK STAGE
+========================================== */
+
+.detail-book-stage {
+    position: relative;
+
+    width: 100%;
+    min-height: 440px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    perspective: 1500px;
+
+    --detail-rotate-x: 2deg;
+    --detail-rotate-y: -8deg;
+    --detail-shine-x: 50%;
+    --detail-shine-y: 50%;
+}
+
+.detail-book-glow {
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    border-radius: 50%;
+
+    background: rgba(209, 188, 145, 0.22);
+
+    filter: blur(75px);
+}
+
+.detail-book-shadow {
+    position: absolute;
+
+    bottom: 65px;
+
+    width: 190px;
+    height: 25px;
+
+    border-radius: 50%;
+
+    background: rgba(0, 0, 0, 0.4);
+
+    filter: blur(18px);
+
+    animation: detailShadow 4s ease-in-out infinite;
+}
+
+
+/* ==========================================
+   FLOATING
+========================================== */
+
+.detail-book-float {
+    position: relative;
+    z-index: 5;
+
+    animation: detailFloat 4s ease-in-out infinite;
+
+    transform-style: preserve-3d;
+}
+
+@keyframes detailFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-13px);
+    }
+}
+
+@keyframes detailShadow {
+    0%, 100% {
+        transform: scale(1);
+        opacity: .7;
+    }
+
+    50% {
+        transform: scale(.8);
+        opacity: .4;
+    }
+}
+
+
+/* ==========================================
+   3D BOOK
+========================================== */
+
+.detail-book {
+    position: relative;
+
+    width: 245px;
+    height: 340px;
+
+    border-radius: 3px 7px 7px 3px;
+
+    transform-style: preserve-3d;
+
+    transform:
+        rotateX(var(--detail-rotate-x))
+        rotateY(var(--detail-rotate-y));
+
+    transition: transform .18s ease-out;
+
+    box-shadow:
+        15px 20px 35px rgba(0, 0, 0, .35),
+        3px 4px 8px rgba(0, 0, 0, .2);
+
+    will-change: transform;
+}
+
+.detail-book-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    border-radius: 3px 7px 7px 3px;
+
+    transform: translateZ(1px);
+}
+
+.detail-book-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    border-radius: 3px 7px 7px 3px;
+
+    background: linear-gradient(
+        145deg,
+        #24574A,
+        #173D35
+    );
+
+    color: #D1BC91;
+}
+
+
+/* ==========================================
+   SPINE
+========================================== */
+
+.detail-book-spine {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 12px;
+    height: 100%;
+
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, .35),
+        rgba(255, 255, 255, .14),
+        rgba(0, 0, 0, .12)
+    );
+
+    border-right: 1px solid rgba(255,255,255,.2);
+
+    transform: translateZ(3px);
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   PAGES
+========================================== */
+
+.detail-book-pages {
+    position: absolute;
+
+    top: 4px;
+    right: -5px;
+
+    width: 6px;
+    height: calc(100% - 8px);
+
+    background: repeating-linear-gradient(
+        to bottom,
+        #f5f1e8 0px,
+        #ded8ca 1px,
+        #f5f1e8 2px
+    );
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   REFLECTION
+========================================== */
+
+.detail-book-shine {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 5;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle at var(--detail-shine-x) var(--detail-shine-y),
+        rgba(255,255,255,.35),
+        transparent 65%
+    );
+
+    opacity: .7;
+}
+
+
+/* ==========================================
+   SPARKLE
+========================================== */
+
+.detail-sparkle {
+    position: absolute;
+
+    top: 70px;
+    right: 35px;
+
+    color: #D1BC91;
+
+    opacity: .7;
+
+    animation: sparkle 3s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% {
+        transform: scale(.8) rotate(0deg);
+        opacity: .5;
+    }
+
+    50% {
+        transform: scale(1.2) rotate(45deg);
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 640px) {
+
+    .detail-book-stage {
+        min-height: 390px;
+    }
+
+    .detail-book {
+        width: 210px;
+        height: 290px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .detail-book-float,
+    .detail-book-shadow,
+    .detail-sparkle {
+        animation: none;
+    }
+
+    .detail-book {
+        transition: none;
+    }
+
+}

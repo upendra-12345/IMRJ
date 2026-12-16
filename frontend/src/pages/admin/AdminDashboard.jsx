@@ -22,9 +22,12 @@ import {
   Mail,
   MessageSquare,
   Trash2,
+  BookOpen,
 } from "lucide-react";
 
-const BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || "https://imrj.onrender.com"
+).replace(/\/+$/, "");
 
 const SUBMISSION_API = `${BASE_URL}/api/submissions`;
 const CONTACT_API = `${BASE_URL}/api/contact`;
@@ -32,6 +35,10 @@ const CONTACT_API = `${BASE_URL}/api/contact`;
 const AdminDashboard = () => {
   const { admin, token, logout } = useAdminAuth();
   const navigate = useNavigate();
+
+  // ==========================================
+  // STATES
+  // ==========================================
 
   // SUBMISSIONS
   const [submissions, setSubmissions] = useState([]);
@@ -68,12 +75,14 @@ const AdminDashboard = () => {
     rejected: 0,
   });
 
-  // AUTH HEADERS
+  // ==========================================
+  // AUTHENTICATION
+  // ==========================================
+
   const getAuthHeaders = () => ({
     Authorization: `Bearer ${token}`,
   });
 
-  // HANDLE AUTH ERRORS
   const handleAuthError = (error) => {
     if (error.response?.status === 401) {
       logout();
@@ -84,7 +93,10 @@ const AdminDashboard = () => {
     return false;
   };
 
+  // ==========================================
   // FETCH SUBMISSIONS
+  // ==========================================
+
   const fetchSubmissions = async () => {
     try {
       setLoading(true);
@@ -115,20 +127,26 @@ const AdminDashboard = () => {
           (item) => item.status === "Rejected"
         ).length,
       });
+
     } catch (error) {
       console.error("Submission fetch error:", error);
 
       if (!handleAuthError(error)) {
         console.error(
-          error.response?.data?.message || "Unable to fetch submissions."
+          error.response?.data?.message ||
+          "Unable to fetch submissions."
         );
       }
+
     } finally {
       setLoading(false);
     }
   };
 
+  // ==========================================
   // FETCH CONTACT MESSAGES
+  // ==========================================
+
   const fetchContacts = async () => {
     try {
       setContactLoading(true);
@@ -141,21 +159,26 @@ const AdminDashboard = () => {
       );
 
       setContacts(response.data.contacts || []);
+
     } catch (error) {
       console.error("Contact fetch error:", error);
 
       if (!handleAuthError(error)) {
         alert(
           error.response?.data?.message ||
-            "Unable to fetch contact messages."
+          "Unable to fetch contact messages."
         );
       }
+
     } finally {
       setContactLoading(false);
     }
   };
 
+  // ==========================================
   // INITIAL DATA FETCH
+  // ==========================================
+
   useEffect(() => {
     if (token) {
       fetchSubmissions();
@@ -163,13 +186,19 @@ const AdminDashboard = () => {
     }
   }, [token]);
 
+  // ==========================================
   // LOGOUT
+  // ==========================================
+
   const handleLogout = () => {
     logout();
     navigate("/admin/login", { replace: true });
   };
 
+  // ==========================================
   // SIDEBAR NAVIGATION
+  // ==========================================
+
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setMobileMenu(false);
@@ -183,7 +212,19 @@ const AdminDashboard = () => {
     }
   };
 
+  // ==========================================
+  // EBOOK MANAGEMENT NAVIGATION
+  // ==========================================
+
+  const handleEbookNavigation = () => {
+    setMobileMenu(false);
+    navigate("/admin/ebooks");
+  };
+
+  // ==========================================
   // UPDATE SUBMISSION STATUS
+  // ==========================================
+
   const updateSubmissionStatus = async (id, status) => {
     try {
       await axios.patch(
@@ -197,17 +238,25 @@ const AdminDashboard = () => {
       await fetchSubmissions();
 
       setSelectedSubmission((prev) =>
-        prev?._id === id ? { ...prev, status } : prev
+        prev?._id === id
+          ? { ...prev, status }
+          : prev
       );
+
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
+      if (!handleAuthError(error)) {
+        alert(
+          error.response?.data?.message ||
           "Unable to update submission status."
-      );
+        );
+      }
     }
   };
 
+  // ==========================================
   // DOWNLOAD RESEARCH PAPER
+  // ==========================================
+
   const downloadPaper = async (id, filename) => {
     try {
       const response = await axios.get(
@@ -222,6 +271,7 @@ const AdminDashboard = () => {
       const url = window.URL.createObjectURL(blob);
 
       const link = document.createElement("a");
+
       link.href = url;
       link.download = filename || "research-paper.pdf";
 
@@ -230,13 +280,20 @@ const AdminDashboard = () => {
       link.remove();
 
       window.URL.revokeObjectURL(url);
+
     } catch (error) {
       console.error("Download error:", error);
-      alert("Unable to download manuscript.");
+
+      if (!handleAuthError(error)) {
+        alert("Unable to download manuscript.");
+      }
     }
   };
 
+  // ==========================================
   // UPDATE CONTACT STATUS
+  // ==========================================
+
   const updateContactStatus = async (id, status) => {
     try {
       await axios.patch(
@@ -250,17 +307,25 @@ const AdminDashboard = () => {
       await fetchContacts();
 
       setSelectedContact((prev) =>
-        prev?._id === id ? { ...prev, status } : prev
+        prev?._id === id
+          ? { ...prev, status }
+          : prev
       );
+
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
+      if (!handleAuthError(error)) {
+        alert(
+          error.response?.data?.message ||
           "Unable to update message status."
-      );
+        );
+      }
     }
   };
 
+  // ==========================================
   // DELETE CONTACT MESSAGE
+  // ==========================================
+
   const deleteContact = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this message?"
@@ -277,21 +342,29 @@ const AdminDashboard = () => {
       );
 
       setContacts((prev) =>
-        prev.filter((contact) => contact._id !== id)
+        prev.filter(
+          (contact) => contact._id !== id
+        )
       );
 
       setSelectedContact(null);
 
       alert("Contact message deleted successfully.");
+
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
+      if (!handleAuthError(error)) {
+        alert(
+          error.response?.data?.message ||
           "Unable to delete contact message."
-      );
+        );
+      }
     }
   };
 
+  // ==========================================
   // FILTER SUBMISSIONS
+  // ==========================================
+
   const filteredSubmissions = submissions.filter((item) => {
     const searchText = search.toLowerCase();
 
@@ -301,12 +374,16 @@ const AdminDashboard = () => {
       item.submissionId?.toLowerCase().includes(searchText);
 
     const matchesStatus =
-      statusFilter === "All" || item.status === statusFilter;
+      statusFilter === "All" ||
+      item.status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
 
+  // ==========================================
   // FILTER CONTACTS
+  // ==========================================
+
   const filteredContacts = contacts.filter((item) => {
     const searchText = contactSearch.toLowerCase();
 
@@ -323,7 +400,10 @@ const AdminDashboard = () => {
     return matchesSearch && matchesStatus;
   });
 
+  // ==========================================
   // SUBMISSION STATUS COLORS
+  // ==========================================
+
   const statusStyle = (status) => {
     const styles = {
       Pending: "bg-amber-100 text-amber-700",
@@ -336,7 +416,10 @@ const AdminDashboard = () => {
     return styles[status] || "bg-gray-100 text-gray-600";
   };
 
+  // ==========================================
   // CONTACT STATUS COLORS
+  // ==========================================
+
   const contactStatusStyle = (status) => {
     const styles = {
       Unread: "bg-amber-100 text-amber-700",
@@ -347,7 +430,10 @@ const AdminDashboard = () => {
     return styles[status] || "bg-gray-100 text-gray-600";
   };
 
+  // ==========================================
   // DASHBOARD STATISTICS
+  // ==========================================
+
   const statCards = [
     {
       title: "Total Submissions",
@@ -380,10 +466,51 @@ const AdminDashboard = () => {
     (item) => item.status === "Unread"
   ).length;
 
+  // ==========================================
+  // SIDEBAR NAVIGATION ITEMS
+  // ==========================================
+
+  const navigationItems = [
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      id: "submissions",
+      label: "Submissions",
+      icon: FileText,
+    },
+    {
+      id: "contacts",
+      label: "Contact Messages",
+      icon: Mail,
+      badge: unreadContacts,
+    },
+    {
+      id: "ebooks",
+      label: "eBook Management",
+      icon: BookOpen,
+      action: handleEbookNavigation,
+    },
+    {
+      id: "profile",
+      label: "My Profile",
+      icon: UserCircle,
+    },
+  ];
+
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] flex">
 
-      {/* SIDEBAR */}
+      {/* ======================================
+          SIDEBAR
+      ====================================== */}
+
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#173D35] text-white flex flex-col transform transition-transform duration-300 ${
           mobileMenu
@@ -391,8 +518,11 @@ const AdminDashboard = () => {
             : "-translate-x-full lg:translate-x-0"
         }`}
       >
+
         {/* LOGO */}
+
         <div className="p-7 border-b border-white/10">
+
           <h1 className="text-2xl font-serif font-bold">
             IMRJ
           </h1>
@@ -400,76 +530,55 @@ const AdminDashboard = () => {
           <p className="text-xs text-[#B89B64] mt-1">
             ADMINISTRATION PANEL
           </p>
+
         </div>
 
         {/* NAVIGATION */}
+
         <nav className="flex-1 p-5 space-y-2">
 
-          <button
-            type="button"
-            onClick={() => handleTabChange("dashboard")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
-              activeTab === "dashboard"
-                ? "bg-[#B89B64] text-[#173D35] font-semibold"
-                : "text-white hover:bg-white/10"
-            }`}
-          >
-            <LayoutDashboard size={19} />
-            Dashboard
-          </button>
+          {navigationItems.map((item) => {
+            const Icon = item.icon;
 
-          <button
-            type="button"
-            onClick={() => handleTabChange("submissions")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
-              activeTab === "submissions"
-                ? "bg-[#B89B64] text-[#173D35] font-semibold"
-                : "text-white hover:bg-white/10"
-            }`}
-          >
-            <FileText size={20} />
-            Submissions
-          </button>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.action) {
+                    item.action();
+                  } else {
+                    handleTabChange(item.id);
+                  }
+                }}
+                className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-left transition ${
+                  activeTab === item.id
+                    ? "bg-[#B89B64] text-[#173D35] font-semibold"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
 
-          {/* CONTACT MESSAGES */}
-          <button
-            type="button"
-            onClick={() => handleTabChange("contacts")}
-            className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-left transition ${
-              activeTab === "contacts"
-                ? "bg-[#B89B64] text-[#173D35] font-semibold"
-                : "text-white hover:bg-white/10"
-            }`}
-          >
-            <span className="flex items-center gap-3">
-              <Mail size={20} />
-              Contact Messages
-            </span>
+                <span className="flex items-center gap-3">
+                  <Icon size={20} />
+                  {item.label}
+                </span>
 
-            {unreadContacts > 0 && (
-              <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
-                {unreadContacts}
-              </span>
-            )}
-          </button>
+                {item.badge > 0 && (
+                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
+                    {item.badge}
+                  </span>
+                )}
 
-          <button
-            type="button"
-            onClick={() => handleTabChange("profile")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
-              activeTab === "profile"
-                ? "bg-[#B89B64] text-[#173D35] font-semibold"
-                : "text-white hover:bg-white/10"
-            }`}
-          >
-            <UserCircle size={20} />
-            My Profile
-          </button>
+              </button>
+            );
+          })}
 
         </nav>
 
         {/* LOGOUT */}
+
         <div className="p-5 border-t border-white/10">
+
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 w-full px-4 py-3 rounded-lg hover:bg-white/10 transition"
@@ -477,13 +586,19 @@ const AdminDashboard = () => {
             <LogOut size={19} />
             Logout
           </button>
+
         </div>
+
       </aside>
 
-      {/* MAIN CONTENT */}
+      {/* ======================================
+          MAIN CONTENT
+      ====================================== */}
+
       <main className="flex-1 min-w-0">
 
         {/* HEADER */}
+
         <header className="bg-white border-b border-gray-200 px-5 md:px-8 py-5 flex justify-between items-center">
 
           <div className="flex items-center gap-3">
@@ -497,7 +612,9 @@ const AdminDashboard = () => {
             </button>
 
             <div>
+
               <h2 className="text-xl font-semibold text-[#173D35]">
+
                 {activeTab === "profile"
                   ? "My Profile"
                   : activeTab === "submissions"
@@ -505,6 +622,7 @@ const AdminDashboard = () => {
                   : activeTab === "contacts"
                   ? "Contact Messages"
                   : "Dashboard Overview"}
+
               </h2>
 
               <p className="text-sm text-gray-500">
@@ -514,14 +632,17 @@ const AdminDashboard = () => {
                   ? "Manage messages received from visitors"
                   : "Manage your journal administration"}
               </p>
+
             </div>
 
           </div>
 
           {/* ADMIN INFORMATION */}
+
           <div className="flex items-center gap-3">
 
             <div className="hidden sm:block text-right">
+
               <p className="text-sm font-semibold text-[#173D35]">
                 {admin?.name}
               </p>
@@ -529,6 +650,7 @@ const AdminDashboard = () => {
               <p className="text-xs text-gray-500">
                 Administrator
               </p>
+
             </div>
 
             <div className="w-10 h-10 rounded-full bg-[#173D35] text-white flex items-center justify-center font-semibold">
@@ -536,18 +658,34 @@ const AdminDashboard = () => {
             </div>
 
           </div>
+
         </header>
 
-        {/* PAGE CONTENT */}
+        {/* ======================================
+            PAGE CONTENT
+        ====================================== */}
+
         <div className="p-5 md:p-8">
 
-          {/* PROFILE */}
-          {activeTab === "profile" && <AdminProfile />}
+          {/* ==================================
+              PROFILE
+          ================================== */}
 
-          {/* DASHBOARD */}
+          {activeTab === "profile" && (
+            <AdminProfile />
+          )}
+
+          {/* ==================================
+              DASHBOARD
+          ================================== */}
+
           {activeTab === "dashboard" && (
             <>
+
+              {/* WELCOME */}
+
               <div className="mb-8">
+
                 <h2 className="text-2xl md:text-3xl font-serif text-[#173D35]">
                   Welcome back, {admin?.name}
                 </h2>
@@ -555,10 +693,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-500 mt-2">
                   Here's what's happening with your journal today.
                 </p>
+
               </div>
 
               {/* STATISTICS */}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 mb-9">
+
                 {statCards.map((card) => {
                   const Icon = card.icon;
 
@@ -567,6 +708,7 @@ const AdminDashboard = () => {
                       key={card.title}
                       className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm"
                     >
+
                       <div className="w-11 h-11 rounded-lg bg-[#173D35]/10 text-[#173D35] flex items-center justify-center">
                         <Icon size={22} />
                       </div>
@@ -578,15 +720,21 @@ const AdminDashboard = () => {
                       <h3 className="text-3xl font-bold text-[#173D35] mt-1">
                         {loading ? "..." : card.value}
                       </h3>
+
                     </div>
                   );
                 })}
+
               </div>
 
               {/* CONTACT SUMMARY */}
+
               <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+
                 <div className="flex items-center justify-between gap-4">
+
                   <div>
+
                     <h3 className="text-lg font-semibold text-[#173D35]">
                       Contact Messages
                     </h3>
@@ -595,11 +743,13 @@ const AdminDashboard = () => {
                       You have {contacts.length} total messages and{" "}
                       {unreadContacts} unread messages.
                     </p>
+
                   </div>
 
                   <div className="w-12 h-12 rounded-xl bg-[#173D35]/10 text-[#173D35] flex items-center justify-center">
                     <MessageSquare size={24} />
                   </div>
+
                 </div>
 
                 <button
@@ -608,11 +758,48 @@ const AdminDashboard = () => {
                 >
                   View Contact Messages →
                 </button>
+
+              </div>
+
+              {/* EBOOK QUICK ACCESS */}
+
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+
+                <div className="flex items-center justify-between gap-4">
+
+                  <div>
+
+                    <h3 className="text-lg font-semibold text-[#173D35]">
+                      eBook Management
+                    </h3>
+
+                    <p className="text-sm text-gray-500 mt-1">
+                      Manage your journal's digital books, authors and publications.
+                    </p>
+
+                  </div>
+
+                  <div className="w-12 h-12 rounded-xl bg-[#173D35]/10 text-[#173D35] flex items-center justify-center">
+                    <BookOpen size={24} />
+                  </div>
+
+                </div>
+
+                <button
+                  onClick={handleEbookNavigation}
+                  className="mt-5 text-sm font-semibold text-[#173D35] hover:text-[#B89B64]"
+                >
+                  Manage eBooks →
+                </button>
+
               </div>
 
               {/* RECENT SUBMISSIONS */}
+
               <section className="bg-white rounded-xl border border-gray-100 shadow-sm">
+
                 <div className="p-5 border-b border-gray-100 flex justify-between items-center">
+
                   <h3 className="text-lg font-semibold text-[#173D35]">
                     Recent Submissions
                   </h3>
@@ -623,20 +810,26 @@ const AdminDashboard = () => {
                   >
                     View All →
                   </button>
+
                 </div>
 
                 <div className="overflow-x-auto">
+
                   <table className="w-full text-left min-w-[650px]">
+
                     <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+
                       <tr>
                         <th className="px-6 py-4">Paper Title</th>
                         <th className="px-6 py-4">Author</th>
                         <th className="px-6 py-4">Date</th>
                         <th className="px-6 py-4">Status</th>
                       </tr>
+
                     </thead>
 
                     <tbody className="divide-y divide-gray-100">
+
                       {loading ? (
                         <tr>
                           <td colSpan="4" className="text-center py-10 text-gray-500">
@@ -650,8 +843,11 @@ const AdminDashboard = () => {
                           </td>
                         </tr>
                       ) : (
+
                         submissions.slice(0, 5).map((item) => (
+
                           <tr key={item._id} className="hover:bg-gray-50">
+
                             <td className="px-6 py-4 text-sm font-medium text-gray-800">
                               {item.title}
                             </td>
@@ -665,26 +861,42 @@ const AdminDashboard = () => {
                             </td>
 
                             <td className="px-6 py-4">
+
                               <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusStyle(item.status)}`}>
                                 {item.status}
                               </span>
+
                             </td>
+
                           </tr>
+
                         ))
+
                       )}
+
                     </tbody>
+
                   </table>
+
                 </div>
+
               </section>
+
             </>
           )}
 
-          {/* SUBMISSIONS SECTION */}
+          {/* ==================================
+              SUBMISSIONS SECTION
+          ================================== */}
+
           {activeTab === "submissions" && (
+
             <section className="bg-white rounded-xl border border-gray-100 shadow-sm">
 
               <div className="p-5 md:p-6 border-b border-gray-100 flex flex-col xl:flex-row justify-between gap-4">
+
                 <div>
+
                   <h3 className="text-xl font-semibold text-[#173D35]">
                     Research Submissions
                   </h3>
@@ -692,11 +904,13 @@ const AdminDashboard = () => {
                   <p className="text-sm text-gray-500 mt-1">
                     Manage submitted research manuscripts.
                   </p>
+
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
 
                   <div className="relative">
+
                     <Search
                       size={18}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -709,6 +923,7 @@ const AdminDashboard = () => {
                       onChange={(e) => setSearch(e.target.value)}
                       className="border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[#173D35] w-full sm:w-52"
                     />
+
                   </div>
 
                   <select
@@ -731,13 +946,19 @@ const AdminDashboard = () => {
                     <RefreshCw size={16} />
                     Refresh
                   </button>
+
                 </div>
+
               </div>
 
               {/* SUBMISSIONS TABLE */}
+
               <div className="overflow-x-auto">
+
                 <table className="w-full text-left min-w-[850px]">
+
                   <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+
                     <tr>
                       <th className="px-6 py-4">Submission ID</th>
                       <th className="px-6 py-4">Paper Title</th>
@@ -746,29 +967,39 @@ const AdminDashboard = () => {
                       <th className="px-6 py-4">Status</th>
                       <th className="px-6 py-4">Actions</th>
                     </tr>
+
                   </thead>
 
                   <tbody className="divide-y divide-gray-100">
+
                     {loading ? (
+
                       <tr>
                         <td colSpan="6" className="text-center py-12 text-gray-500">
                           Loading submissions...
                         </td>
                       </tr>
+
                     ) : filteredSubmissions.length === 0 ? (
+
                       <tr>
                         <td colSpan="6" className="text-center py-12 text-gray-500">
                           No submissions found.
                         </td>
                       </tr>
+
                     ) : (
+
                       filteredSubmissions.map((item) => (
+
                         <tr key={item._id} className="hover:bg-gray-50">
+
                           <td className="px-6 py-4 text-xs font-medium text-[#173D35]">
                             {item.submissionId}
                           </td>
 
                           <td className="px-6 py-4">
+
                             <p className="font-medium text-gray-800">
                               {item.title}
                             </p>
@@ -776,9 +1007,11 @@ const AdminDashboard = () => {
                             <p className="text-xs text-gray-400 mt-1">
                               {item.category}
                             </p>
+
                           </td>
 
                           <td className="px-6 py-4">
+
                             <p className="text-sm text-gray-800">
                               {item.authorName}
                             </p>
@@ -786,6 +1019,7 @@ const AdminDashboard = () => {
                             <p className="text-xs text-gray-400">
                               {item.email}
                             </p>
+
                           </td>
 
                           <td className="px-6 py-4 text-sm text-gray-500">
@@ -793,13 +1027,17 @@ const AdminDashboard = () => {
                           </td>
 
                           <td className="px-6 py-4">
+
                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusStyle(item.status)}`}>
                               {item.status}
                             </span>
+
                           </td>
 
                           <td className="px-6 py-4">
+
                             <div className="flex items-center gap-3">
+
                               <button
                                 onClick={() => setSelectedSubmission(item)}
                                 title="View Details"
@@ -820,27 +1058,43 @@ const AdminDashboard = () => {
                               >
                                 <Download size={18} />
                               </button>
+
                             </div>
+
                           </td>
+
                         </tr>
+
                       ))
+
                     )}
+
                   </tbody>
+
                 </table>
+
               </div>
 
               <div className="px-6 py-4 border-t border-gray-100 text-sm text-gray-500">
                 Showing {filteredSubmissions.length} of {stats.total} submissions
               </div>
+
             </section>
+
           )}
 
-          {/* CONTACT MESSAGES SECTION */}
+          {/* ==================================
+              CONTACT MESSAGES SECTION
+          ================================== */}
+
           {activeTab === "contacts" && (
+
             <section className="bg-white rounded-xl border border-gray-100 shadow-sm">
 
               <div className="p-5 md:p-6 border-b border-gray-100 flex flex-col xl:flex-row justify-between gap-4">
+
                 <div>
+
                   <h3 className="text-xl font-semibold text-[#173D35]">
                     Contact Messages
                   </h3>
@@ -848,12 +1102,15 @@ const AdminDashboard = () => {
                   <p className="text-sm text-gray-500 mt-1">
                     View and manage messages submitted through your contact page.
                   </p>
+
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
 
                   {/* SEARCH */}
+
                   <div className="relative">
+
                     <Search
                       size={18}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -866,14 +1123,14 @@ const AdminDashboard = () => {
                       onChange={(e) => setContactSearch(e.target.value)}
                       className="border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[#173D35] w-full sm:w-52"
                     />
+
                   </div>
 
                   {/* STATUS FILTER */}
+
                   <select
                     value={contactStatusFilter}
-                    onChange={(e) =>
-                      setContactStatusFilter(e.target.value)
-                    }
+                    onChange={(e) => setContactStatusFilter(e.target.value)}
                     className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#173D35]"
                   >
                     <option value="All">All Messages</option>
@@ -883,6 +1140,7 @@ const AdminDashboard = () => {
                   </select>
 
                   {/* REFRESH */}
+
                   <button
                     onClick={fetchContacts}
                     className="flex items-center justify-center gap-2 bg-[#173D35] text-white px-4 py-2.5 rounded-lg hover:bg-[#24574A]"
@@ -890,14 +1148,19 @@ const AdminDashboard = () => {
                     <RefreshCw size={16} />
                     Refresh
                   </button>
+
                 </div>
+
               </div>
 
               {/* CONTACT TABLE */}
+
               <div className="overflow-x-auto">
+
                 <table className="w-full text-left min-w-[800px]">
 
                   <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+
                     <tr>
                       <th className="px-6 py-4">Name</th>
                       <th className="px-6 py-4">Email</th>
@@ -906,26 +1169,35 @@ const AdminDashboard = () => {
                       <th className="px-6 py-4">Status</th>
                       <th className="px-6 py-4">Actions</th>
                     </tr>
+
                   </thead>
 
                   <tbody className="divide-y divide-gray-100">
+
                     {contactLoading ? (
+
                       <tr>
                         <td colSpan="6" className="text-center py-12 text-gray-500">
                           Loading contact messages...
                         </td>
                       </tr>
+
                     ) : filteredContacts.length === 0 ? (
+
                       <tr>
                         <td colSpan="6" className="text-center py-12 text-gray-500">
                           No contact messages found.
                         </td>
                       </tr>
+
                     ) : (
+
                       filteredContacts.map((item) => (
+
                         <tr key={item._id} className="hover:bg-gray-50">
 
                           <td className="px-6 py-4">
+
                             <p className="font-medium text-gray-800">
                               {item.name}
                             </p>
@@ -933,6 +1205,7 @@ const AdminDashboard = () => {
                             <p className="text-xs text-gray-400 mt-1">
                               {item.phone || "No phone number"}
                             </p>
+
                           </td>
 
                           <td className="px-6 py-4 text-sm text-gray-600">
@@ -948,12 +1221,15 @@ const AdminDashboard = () => {
                           </td>
 
                           <td className="px-6 py-4">
+
                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${contactStatusStyle(item.status)}`}>
                               {item.status}
                             </span>
+
                           </td>
 
                           <td className="px-6 py-4">
+
                             <div className="flex items-center gap-3">
 
                               <button
@@ -973,13 +1249,19 @@ const AdminDashboard = () => {
                               </button>
 
                             </div>
+
                           </td>
+
                         </tr>
+
                       ))
+
                     )}
+
                   </tbody>
 
                 </table>
+
               </div>
 
               <div className="px-6 py-4 border-t border-gray-100 text-sm text-gray-500">
@@ -987,17 +1269,25 @@ const AdminDashboard = () => {
               </div>
 
             </section>
+
           )}
 
         </div>
+
       </main>
 
-      {/* SUBMISSION DETAILS MODAL */}
+      {/* ======================================
+          SUBMISSION DETAILS MODAL
+      ====================================== */}
+
       {selectedSubmission && (
+
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+
           <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
 
             <div className="flex justify-between items-center mb-6">
+
               <h2 className="text-xl font-semibold text-[#173D35]">
                 Submission Details
               </h2>
@@ -1009,9 +1299,11 @@ const AdminDashboard = () => {
               >
                 <X size={22} />
               </button>
+
             </div>
 
             <div className="space-y-4">
+
               {[
                 ["Submission ID", selectedSubmission.submissionId],
                 ["Paper Title", selectedSubmission.title],
@@ -1023,7 +1315,9 @@ const AdminDashboard = () => {
                 ["Category", selectedSubmission.category],
                 ["Keywords", selectedSubmission.keywords],
               ].map(([label, value]) => (
+
                 <div key={label}>
+
                   <p className="text-xs uppercase text-gray-400">
                     {label}
                   </p>
@@ -1031,10 +1325,13 @@ const AdminDashboard = () => {
                   <p className="text-gray-800 font-medium mt-1">
                     {value || "Not provided"}
                   </p>
+
                 </div>
+
               ))}
 
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Abstract
                 </p>
@@ -1042,9 +1339,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-700 mt-1 leading-relaxed">
                   {selectedSubmission.abstract || "Not provided"}
                 </p>
+
               </div>
 
+              {/* UPDATE STATUS */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400 mb-2">
                   Update Status
                 </p>
@@ -1065,7 +1366,10 @@ const AdminDashboard = () => {
                   <option value="Accepted">Accepted</option>
                   <option value="Rejected">Rejected</option>
                 </select>
+
               </div>
+
+              {/* DOWNLOAD */}
 
               <button
                 onClick={() =>
@@ -1079,19 +1383,29 @@ const AdminDashboard = () => {
                 <Download size={18} />
                 Download Research Paper
               </button>
+
             </div>
+
           </div>
+
         </div>
+
       )}
 
-      {/* CONTACT MESSAGE DETAILS MODAL */}
+      {/* ======================================
+          CONTACT MESSAGE DETAILS MODAL
+      ====================================== */}
+
       {selectedContact && (
+
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
 
           <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
 
             <div className="flex justify-between items-center mb-6">
+
               <div>
+
                 <h2 className="text-xl font-semibold text-[#173D35]">
                   Contact Message
                 </h2>
@@ -1099,6 +1413,7 @@ const AdminDashboard = () => {
                 <p className="text-sm text-gray-500 mt-1">
                   Message details from your website visitor
                 </p>
+
               </div>
 
               <button
@@ -1108,11 +1423,15 @@ const AdminDashboard = () => {
               >
                 <X size={22} />
               </button>
+
             </div>
 
             <div className="space-y-5">
 
+              {/* NAME */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Name
                 </p>
@@ -1120,9 +1439,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-800 font-medium mt-1">
                   {selectedContact.name}
                 </p>
+
               </div>
 
+              {/* EMAIL */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Email
                 </p>
@@ -1133,9 +1456,13 @@ const AdminDashboard = () => {
                 >
                   {selectedContact.email}
                 </a>
+
               </div>
 
+              {/* PHONE */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Phone
                 </p>
@@ -1143,9 +1470,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-800 font-medium mt-1">
                   {selectedContact.phone || "Not provided"}
                 </p>
+
               </div>
 
+              {/* SUBJECT */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Subject
                 </p>
@@ -1153,9 +1484,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-800 font-medium mt-1">
                   {selectedContact.subject}
                 </p>
+
               </div>
 
+              {/* MESSAGE */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Message
                 </p>
@@ -1163,9 +1498,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-700 mt-2 leading-relaxed whitespace-pre-wrap bg-gray-50 p-4 rounded-lg">
                   {selectedContact.message}
                 </p>
+
               </div>
 
+              {/* RECEIVED DATE */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400">
                   Received On
                 </p>
@@ -1173,10 +1512,13 @@ const AdminDashboard = () => {
                 <p className="text-gray-800 mt-1">
                   {new Date(selectedContact.createdAt).toLocaleString("en-IN")}
                 </p>
+
               </div>
 
-              {/* UPDATE MESSAGE STATUS */}
+              {/* UPDATE STATUS */}
+
               <div>
+
                 <p className="text-xs uppercase text-gray-400 mb-2">
                   Update Message Status
                 </p>
@@ -1195,9 +1537,11 @@ const AdminDashboard = () => {
                   <option value="Read">Read</option>
                   <option value="Replied">Replied</option>
                 </select>
+
               </div>
 
               {/* REPLY THROUGH EMAIL */}
+
               <a
                 href={`mailto:${selectedContact.email}?subject=${encodeURIComponent(
                   `Re: ${selectedContact.subject}`
@@ -1209,6 +1553,7 @@ const AdminDashboard = () => {
               </a>
 
               {/* DELETE */}
+
               <button
                 onClick={() => deleteContact(selectedContact._id)}
                 className="w-full border border-red-200 text-red-600 py-3 rounded-lg flex justify-center items-center gap-2 hover:bg-red-50"
@@ -1218,17 +1563,25 @@ const AdminDashboard = () => {
               </button>
 
             </div>
+
           </div>
+
         </div>
+
       )}
 
-      {/* MOBILE SIDEBAR OVERLAY */}
+      {/* ======================================
+          MOBILE SIDEBAR OVERLAY
+      ====================================== */}
+
       {mobileMenu && (
+
         <button
           aria-label="Close sidebar"
           onClick={() => setMobileMenu(false)}
           className="fixed inset-0 bg-black/30 z-30 lg:hidden"
         />
+
       )}
 
     </div>
