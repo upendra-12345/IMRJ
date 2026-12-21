@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-
+import rajImage from "../assets/editorial/raj.webp";
+import aaronImage from "../assets/editorial/aaron.webp";
 import {
   Users,
   ArrowRight,
@@ -18,30 +19,51 @@ function EditorialBoard() {
   const editorialMembers = [
     {
       id: 1,
-      name: "Dr. Rohan Mehta",
-      initials: "RM",
-      role: "Editor-in-Chief",
-      designation: "Professor",
-      qualification: "Ph.D. in Information Technology",
-      institution: "National Institute of Digital Research",
+      name: "Dr. Raj.S",
+      initials: "RS",
+      image: rajImage,
+      role: "Editor-in-chief",
+      designation: "Lecturer, IQAC incharge",
+      qualification: " Master of Engineering,Ph.D. ",
+      institution: "Vellore Institute of Technology, Vellore",
       country: "India",
       flag: "🇮🇳",
       description:
         "Provides academic leadership and oversees the journal's editorial direction.",
       expertise: [
-         "Computer Science",
-         "Artificial Intelligence",
-         "Data Science",
-         "Information Technology",
-
+        "Concrete Technology",
+        "Advance materials Design of RCC and steel",
+        "Sustainable material",
+        "Fibre reinforced concrete",
+        "Nano materials",
       ],
-      
     },
+    
     {
       id: 2,
+      name: "Dr. Aaron Ogunjeminiyi",
+      initials: "AO",
+      image: aaronImage,
+      role: "Associate-Editor",
+      designation: "Adjunct Professor,Pennsylvania State University, USA",
+      qualification: "Doctor of Business Administration",
+      institution: "Walden University",
+      country: "USA",
+      flag: "🇺🇸 ",
+      description:
+        "Coordinates editorial operations and publication workflows.",
+      expertise: [
+        "International Business & Global Management",
+        "Strategic Leadership & Organizational Development",
+        "Entrepreneurship & Business Innovation",
+        "Project Management & Strategic Operations",
+      ],
+    },
+    {
+      id: 3,
       name: "Dr. Kavita Nair",
       initials: "KN",
-      role: "Associate Editor",
+      role: "Managing-Editor",
       designation: "Associate Professor",
       qualification: "Ph.D. in Business Administration",
       institution: "Institute of Management and Innovation",
@@ -55,27 +77,6 @@ function EditorialBoard() {
         "Business Analytics",
         "Entrepreneurship",
       ],
-      
-    },
-    {
-      id: 3,
-      name: "Prof. Oliver Bennett",
-      initials: "OB",
-      role: "Managing Editor",
-      designation: "Senior Professor",
-      qualification: "Ph.D. in Engineering",
-      institution: "Northbridge University",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      description:
-        "Coordinates editorial operations and publication workflows.",
-      expertise: [
-        "Engineering and Technology",
-        "Industrial Engineering",
-       "Operations Research",
-       "Technology Management"
-      ],
-      
     },
     {
       id: 4,
@@ -95,7 +96,6 @@ function EditorialBoard() {
         "Sustainable Development",
         "Environmental Management",
       ],
-     
     },
     {
       id: 5,
@@ -113,9 +113,8 @@ function EditorialBoard() {
         "Human Resource Management",
         "Organizational Behavior",
         "Healthcare Management",
-        "Health Economics"
+        "Health Economics",
       ],
-      
     },
     {
       id: 6,
@@ -133,9 +132,8 @@ function EditorialBoard() {
         "Social Research",
         "Public Policy",
         "Human Development",
-        "Research Methodology"
+        "Research Methodology",
       ],
-      
     },
   ];
 
@@ -278,16 +276,22 @@ function EditorialBoard() {
               <span className="absolute top-3 right-5 text-6xl font-serif text-[#F2F0E9] group-hover:text-[#B89B64]/10 transition">
                 {member.number}
               </span>
-
-
-              {/* Editor Avatar */}
-
-              <div className="relative z-10 w-24 h-24 rounded-full bg-[#173D35] border-[3px] border-[#D6B77A] text-[#FAF9F6] flex items-center justify-center mx-auto mt-8 group-hover:bg-[#24574A] group-hover:text-[#D1BC91] transition duration-500 shadow-md">
-
-                <span className="font-serif text-2xl font-semibold tracking-wide">
-                  {member.initials}
-                </span>
-
+              {/* Editor Profile Image */}
+              <div className="relative z-10 w-28 h-28 rounded-full mx-auto mt-8 p-1 bg-[#D6B77A] shadow-md group-hover:scale-105 transition duration-500">
+                {member.image ? (
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    loading="lazy"
+                    className="w-full h-full rounded-full object-cover object-[center_25%]"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-[#173D35] text-[#D1BC91] flex items-center justify-center">
+                    <span className="font-serif text-2xl font-semibold">
+                      {member.initials}
+                    </span>
+                  </div>
+                )}
               </div>
 
 
