@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import rajImage from "../assets/editorial/raj.webp";
 import aaronImage from "../assets/editorial/aaron.webp";
+import olaImage from "../assets/editorial/ola.webp";
 import {
   Users,
   ArrowRight,
@@ -61,21 +62,23 @@ function EditorialBoard() {
     },
     {
       id: 3,
-      name: "Dr. Kavita Nair",
-      initials: "KN",
+      name: "Dr. Olakunle Titus Ajiye",
+      initials: "OA",
+      image: olaImage,
       role: "Managing-Editor",
-      designation: "Associate Professor",
-      qualification: "Ph.D. in Business Administration",
-      institution: "Institute of Management and Innovation",
-      country: "India",
-      flag: "🇮🇳",
+      designation: "Adult Education",
+      qualification: "Ph.D. ",
+      institution: "University of Ibadan",
+      country: "Nigeria",
+      flag: "🇳🇬",
       description:
         "Supports editorial decisions and coordinates manuscript evaluations.",
       expertise: [
-        "Strategic Management",
-        "Marketing Management",
-        "Business Analytics",
-        "Entrepreneurship",
+        "AI Integration in Education",
+        "Human Resources Development",
+        "Training & Development",
+        "Non-Formal Education",
+        "Vocational Education"
       ],
     },
     {
