@@ -594,32 +594,31 @@ function SubmitManuscript() {
                       Select research category
                     </option>
 
-                    <option value="Computer Science & Engineering">
+                    <option value="Healthcare & Hospital Management">
                       Healthcare & Hospital Management
                     </option>
 
-                    <option value="Management & Commerce">
+                    <option value="General Business & Strategy">
                       General Business & Strategy
                     </option>
 
-                    <option value="Business Administration">
+                    <option value="Finance & Accounting">
                       Finance & Accounting
                     </option>
 
-                    <option value="Social Sciences">
+                    <option value="Marketing & Consumer Behavior">
                       Marketing & Consumer Behavior
                     </option>
 
-                    <option value="Education & Humanities">
-                      Human Resources &  Leadership
-
+                    <option value="Human Resources & Leadership">
+                      Human Resources & Leadership
                     </option>
 
-                    <option value="Science & Technology">
+                    <option value="Technology, AI & Operations">
                       Technology, AI & Operations
                     </option>
 
-                    <option value="Health Sciences">
+                    <option value="Sustainability & ESG">
                       Sustainability & ESG
                     </option>
 
