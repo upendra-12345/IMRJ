@@ -44,38 +44,83 @@ const CATEGORIES = [
     "Other",
 ];
 
+// ==========================================
+// DATE HELPER
+// ==========================================
+
+const formatDateForInput = (date) => {
+    if (!date) return "";
+
+    // Preserve YYYY-MM-DD directly.
+    if (typeof date === "string") {
+        const match = date.match(/^(\d{4}-\d{2}-\d{2})/);
+
+        if (match) {
+            return match[1];
+        }
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "";
+    }
+
+    const year = parsedDate.getFullYear();
+
+    const month = String(
+        parsedDate.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        parsedDate.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
 
 // ==========================================
 // INITIAL FORM STATE
 // ==========================================
 
-const getInitialFormData = (ebook) => ({
-    title: ebook?.title || "",
-    description: ebook?.description || "",
-    category: ebook?.category || "",
+const getInitialFormData = (ebook) => {
+    const publicationDate = formatDateForInput(
+        ebook?.publicationDate
+    );
 
-    author: {
-        name: ebook?.author?.name || "",
-        designation: ebook?.author?.designation || "",
-        institution: ebook?.author?.institution || "",
-        bio: ebook?.author?.bio || "",
-    },
+    return {
+        title: ebook?.title || "",
+        description: ebook?.description || "",
+        category: ebook?.category || "",
 
-    publisher: ebook?.publisher || "",
-    publicationYear: ebook?.publicationYear || "",
-    language: ebook?.language || "English",
+        author: {
+            name: ebook?.author?.name || "",
+            designation: ebook?.author?.designation || "",
+            institution: ebook?.author?.institution || "",
+            bio: ebook?.author?.bio || "",
+        },
 
-    isbn: ebook?.isbn || "",
-    doi: ebook?.doi || "",
+        publisher: ebook?.publisher || "",
 
-    keywords: Array.isArray(ebook?.keywords)
-        ? ebook.keywords.join(", ")
-        : "",
+        publicationDate,
 
-    status: ebook?.status || "Draft",
-    isFeatured: Boolean(ebook?.isFeatured),
-});
+        publicationYear: publicationDate
+            ? Number(publicationDate.slice(0, 4))
+            : ebook?.publicationYear || "",
 
+        language: ebook?.language || "English",
+
+        isbn: ebook?.isbn || "",
+        doi: ebook?.doi || "",
+
+        keywords: Array.isArray(ebook?.keywords)
+            ? ebook.keywords.join(", ")
+            : "",
+
+        status: ebook?.status || "Draft",
+        isFeatured: Boolean(ebook?.isFeatured),
+    };
+};
 
 // ==========================================
 // REUSABLE INPUT COMPONENT
@@ -91,17 +136,13 @@ const InputField = ({
     type = "text",
     maxLength,
 }) => (
-
     <div>
-
         <label className="mb-2 block text-sm font-semibold text-[#252B29]">
-
             {label}
 
             {required && (
                 <span className="ml-1 text-red-500">*</span>
             )}
-
         </label>
 
         <input
@@ -114,17 +155,18 @@ const InputField = ({
             required={required}
             className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#173D35] focus:ring-1 focus:ring-[#173D35]"
         />
-
     </div>
 );
-
 
 // ==========================================
 // SECTION HEADER
 // ==========================================
 
-const SectionHeader = ({ icon: Icon, title, description }) => (
-
+const SectionHeader = ({
+    icon: Icon,
+    title,
+    description,
+}) => (
     <div className="mb-6 flex items-start gap-3 border-b border-gray-100 pb-4">
 
         <div className="rounded-lg bg-[#E9F0EC] p-2.5 text-[#173D35]">
@@ -132,7 +174,6 @@ const SectionHeader = ({ icon: Icon, title, description }) => (
         </div>
 
         <div>
-
             <h3 className="font-bold text-[#173D35]">
                 {title}
             </h3>
@@ -140,12 +181,10 @@ const SectionHeader = ({ icon: Icon, title, description }) => (
             <p className="mt-1 text-xs text-gray-500">
                 {description}
             </p>
-
         </div>
 
     </div>
 );
-
 
 // ==========================================
 // MAIN FORM COMPONENT
@@ -199,14 +238,44 @@ const EbookForm = ({
 
         setPdfName("");
 
-        setCoverPreview(initialData?.coverImage?.url || "");
-        setAuthorPreview(initialData?.author?.image?.url || "");
+        setCoverPreview(
+            initialData?.coverImage?.url || ""
+        );
+
+        setAuthorPreview(
+            initialData?.author?.image?.url || ""
+        );
 
         setError("");
         setKeywordInput("");
 
     }, [initialData]);
 
+    // --------------------------------------
+    // CLEANUP TEMPORARY IMAGE PREVIEWS
+    // --------------------------------------
+
+    useEffect(() => {
+
+        return () => {
+
+            if (
+                coverPreview &&
+                coverPreview.startsWith("blob:")
+            ) {
+                URL.revokeObjectURL(coverPreview);
+            }
+
+            if (
+                authorPreview &&
+                authorPreview.startsWith("blob:")
+            ) {
+                URL.revokeObjectURL(authorPreview);
+            }
+
+        };
+
+    }, [coverPreview, authorPreview]);
 
     // --------------------------------------
     // GENERAL INPUT HANDLER
@@ -214,15 +283,32 @@ const EbookForm = ({
 
     const handleChange = (e) => {
 
-        const { name, value, type, checked } = e.target;
+        const {
+            name,
+            value,
+            type,
+            checked,
+        } = e.target;
 
         setFormData((prev) => ({
+
             ...prev,
-            [name]: type === "checkbox" ? checked : value,
+
+            [name]: type === "checkbox"
+                ? checked
+                : value,
+
+            ...(name === "publicationDate"
+                ? {
+                    publicationYear: value
+                        ? Number(value.slice(0, 4))
+                        : "",
+                }
+                : {}),
+
         }));
 
     };
-
 
     // --------------------------------------
     // AUTHOR INPUT HANDLER
@@ -233,16 +319,17 @@ const EbookForm = ({
         const { name, value } = e.target;
 
         setFormData((prev) => ({
+
             ...prev,
 
             author: {
                 ...prev.author,
                 [name]: value,
             },
+
         }));
 
     };
-
 
     // --------------------------------------
     // FILE VALIDATION
@@ -281,7 +368,6 @@ const EbookForm = ({
 
     };
 
-
     // --------------------------------------
     // PDF UPLOAD
     // --------------------------------------
@@ -316,7 +402,6 @@ const EbookForm = ({
 
     };
 
-
     // --------------------------------------
     // COVER IMAGE UPLOAD
     // --------------------------------------
@@ -345,10 +430,11 @@ const EbookForm = ({
 
         setCoverFile(file);
 
-        setCoverPreview(URL.createObjectURL(file));
+        setCoverPreview(
+            URL.createObjectURL(file)
+        );
 
     };
-
 
     // --------------------------------------
     // AUTHOR IMAGE UPLOAD
@@ -378,10 +464,11 @@ const EbookForm = ({
 
         setAuthorImageFile(file);
 
-        setAuthorPreview(URL.createObjectURL(file));
+        setAuthorPreview(
+            URL.createObjectURL(file)
+        );
 
     };
-
 
     // --------------------------------------
     // KEYWORD HANDLING
@@ -406,29 +493,38 @@ const EbookForm = ({
         }
 
         setFormData((prev) => ({
+
             ...prev,
-            keywords: [...currentKeywords, value].join(", "),
+
+            keywords: [
+                ...currentKeywords,
+                value,
+            ].join(", "),
+
         }));
 
         setKeywordInput("");
 
     };
 
-
     const removeKeyword = (keyword) => {
 
         const updatedKeywords = formData.keywords
             .split(",")
             .map((item) => item.trim())
-            .filter((item) => item && item !== keyword);
+            .filter(
+                (item) => item && item !== keyword
+            );
 
         setFormData((prev) => ({
+
             ...prev,
+
             keywords: updatedKeywords.join(", "),
+
         }));
 
     };
-
 
     // --------------------------------------
     // FORM VALIDATION
@@ -456,23 +552,52 @@ const EbookForm = ({
             return "Please upload the eBook PDF.";
         }
 
+        // Publication date validation
+
+        if (!formData.publicationDate) {
+            return "Publication date is required.";
+        }
+
+        // Validate YYYY-MM-DD format and actual calendar date.
+        const dateMatch = formData.publicationDate.match(
+            /^(\d{4})-(\d{2})-(\d{2})$/
+        );
+
+        if (!dateMatch) {
+            return "Please select a valid publication date.";
+        }
+
+        const year = Number(dateMatch[1]);
+        const month = Number(dateMatch[2]);
+        const day = Number(dateMatch[3]);
+
+        const selectedDate = new Date(
+            year,
+            month - 1,
+            day
+        );
+
+        // Prevent invalid dates such as February 31.
         if (
-            formData.publicationYear &&
-            (
-                !Number.isInteger(Number(formData.publicationYear)) ||
-                Number(formData.publicationYear) < 1900 ||
-                Number(formData.publicationYear) > new Date().getFullYear()
-            )
+            selectedDate.getFullYear() !== year ||
+            selectedDate.getMonth() !== month - 1 ||
+            selectedDate.getDate() !== day
         ) {
+            return "Please select a valid publication date.";
+        }
 
-            return "Please enter a valid publication year.";
+        // Compare calendar dates without UTC conversion.
+        const today = new Date();
 
+        today.setHours(0, 0, 0, 0);
+
+        if (selectedDate > today) {
+            return "Publication date cannot be in the future.";
         }
 
         return "";
 
     };
-
 
     // --------------------------------------
     // FORM SUBMISSION
@@ -495,34 +620,51 @@ const EbookForm = ({
 
         const keywords = [
             ...new Set(
+
                 formData.keywords
                     .split(",")
                     .map((keyword) => keyword.trim().toLowerCase())
                     .filter(Boolean)
+
             ),
         ];
+
+        // Preserve the existing publication date if the
+        // date field is unexpectedly empty during editing.
+        const finalPublicationDate =
+            formData.publicationDate ||
+            formatDateForInput(initialData?.publicationDate);
 
         const payload = {
 
             ...formData,
 
             title: formData.title.trim(),
+
             description: formData.description.trim(),
+
             category: formData.category.trim(),
 
             author: {
+
                 ...formData.author,
+
                 name: formData.author.name.trim(),
+
             },
 
-            publicationYear: formData.publicationYear
-                ? Number(formData.publicationYear)
-                : "",
+            publicationDate: finalPublicationDate,
+
+            publicationYear: Number(
+                finalPublicationDate.slice(0, 4)
+            ),
 
             keywords,
 
             ebook: pdfFile,
+
             cover: coverFile,
+
             authorImage: authorImageFile,
 
         };
@@ -541,7 +683,6 @@ const EbookForm = ({
 
     };
 
-
     // ======================================
     // RENDER
     // ======================================
@@ -559,7 +700,10 @@ const EbookForm = ({
 
                 <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 
-                    <AlertCircle size={19} className="shrink-0" />
+                    <AlertCircle
+                        size={19}
+                        className="shrink-0"
+                    />
 
                     <p className="flex-1">
                         {error}
@@ -576,7 +720,6 @@ const EbookForm = ({
 
             )}
 
-
             {/* =================================
                 1. BASIC INFORMATION
             ================================== */}
@@ -588,7 +731,6 @@ const EbookForm = ({
                     title="Basic Information"
                     description="Enter the primary information about your eBook."
                 />
-
 
                 <div className="space-y-5">
 
@@ -602,11 +744,11 @@ const EbookForm = ({
                         maxLength={200}
                     />
 
-
                     <div>
 
                         <label className="mb-2 block text-sm font-semibold text-[#252B29]">
-                            Description <span className="text-red-500">*</span>
+                            Description
+                            <span className="text-red-500"> *</span>
                         </label>
 
                         <textarea
@@ -626,13 +768,13 @@ const EbookForm = ({
 
                     </div>
 
-
                     <div className="grid gap-5 sm:grid-cols-2">
 
                         <div>
 
                             <label className="mb-2 block text-sm font-semibold text-[#252B29]">
-                                Category <span className="text-red-500">*</span>
+                                Category
+                                <span className="text-red-500"> *</span>
                             </label>
 
                             <select
@@ -649,7 +791,10 @@ const EbookForm = ({
 
                                 {CATEGORIES.map((category) => (
 
-                                    <option key={category} value={category}>
+                                    <option
+                                        key={category}
+                                        value={category}
+                                    >
                                         {category}
                                     </option>
 
@@ -658,7 +803,6 @@ const EbookForm = ({
                             </select>
 
                         </div>
-
 
                         <InputField
                             label="Language"
@@ -674,7 +818,6 @@ const EbookForm = ({
 
             </section>
 
-
             {/* =================================
                 2. AUTHOR INFORMATION
             ================================== */}
@@ -687,7 +830,6 @@ const EbookForm = ({
                     description="Provide details about the eBook author."
                 />
 
-
                 <div className="space-y-5">
 
                     <InputField
@@ -699,7 +841,6 @@ const EbookForm = ({
                         required
                     />
 
-
                     <div className="grid gap-5 sm:grid-cols-2">
 
                         <InputField
@@ -710,7 +851,6 @@ const EbookForm = ({
                             placeholder="e.g. Professor, Researcher"
                         />
 
-
                         <InputField
                             label="Institution"
                             name="institution"
@@ -720,7 +860,6 @@ const EbookForm = ({
                         />
 
                     </div>
-
 
                     <div>
 
@@ -738,7 +877,6 @@ const EbookForm = ({
                         />
 
                     </div>
-
 
                     {/* AUTHOR IMAGE */}
 
@@ -771,7 +909,6 @@ const EbookForm = ({
 
                             </div>
 
-
                             <div>
 
                                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#173D35] px-4 py-2.5 text-sm font-semibold text-[#173D35] transition hover:bg-[#E9F0EC]">
@@ -803,7 +940,6 @@ const EbookForm = ({
 
             </section>
 
-
             {/* =================================
                 3. PUBLICATION DETAILS
             ================================== */}
@@ -813,9 +949,8 @@ const EbookForm = ({
                 <SectionHeader
                     icon={FileText}
                     title="Publication Details"
-                    description="Add publisher and identification information."
+                    description="Add publication date, publisher and identification information."
                 />
-
 
                 <div className="grid gap-5 sm:grid-cols-2">
 
@@ -827,16 +962,52 @@ const EbookForm = ({
                         placeholder="Publisher name"
                     />
 
+                    {/* PUBLICATION DATE */}
 
-                    <InputField
-                        label="Publication Year"
-                        name="publicationYear"
-                        value={formData.publicationYear}
-                        onChange={handleChange}
-                        placeholder="e.g. 2026"
-                        type="number"
-                    />
+                    <div>
 
+                        <label className="mb-2 block text-sm font-semibold text-[#252B29]">
+                            Publication Date
+                            <span className="ml-1 text-red-500">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            name="publicationDate"
+                            value={formData.publicationDate}
+                            onChange={handleChange}
+                            max={formatDateForInput(new Date())}
+                            required
+                            className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#173D35] focus:ring-1 focus:ring-[#173D35]"
+                        />
+
+                        <p className="mt-1 text-xs text-gray-400">
+                            Select the actual publication date. Past dates are allowed.
+                        </p>
+
+                    </div>
+
+                    {/* AUTOMATIC PUBLICATION YEAR */}
+
+                    <div>
+
+                        <label className="mb-2 block text-sm font-semibold text-[#252B29]">
+                            Publication Year
+                        </label>
+
+                        <input
+                            type="number"
+                            value={formData.publicationYear}
+                            readOnly
+                            placeholder="Automatically generated"
+                            className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none"
+                        />
+
+                        <p className="mt-1 text-xs text-gray-400">
+                            Automatically generated from publication date.
+                        </p>
+
+                    </div>
 
                     <InputField
                         label="ISBN"
@@ -845,7 +1016,6 @@ const EbookForm = ({
                         onChange={handleChange}
                         placeholder="Enter ISBN"
                     />
-
 
                     <InputField
                         label="DOI"
@@ -859,7 +1029,6 @@ const EbookForm = ({
 
             </section>
 
-
             {/* =================================
                 4. KEYWORDS
             ================================== */}
@@ -871,7 +1040,6 @@ const EbookForm = ({
                     title="Keywords"
                     description="Add keywords to improve eBook discoverability."
                 />
-
 
                 <div className="flex gap-2">
 
@@ -891,7 +1059,6 @@ const EbookForm = ({
                         className="min-w-0 flex-1 rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#173D35]"
                     />
 
-
                     <button
                         type="button"
                         onClick={addKeyword}
@@ -906,11 +1073,9 @@ const EbookForm = ({
 
                 </div>
 
-
                 <p className="mt-2 text-xs text-gray-400">
                     Press Enter or click Add. Duplicate keywords are ignored.
                 </p>
-
 
                 <div className="mt-4 flex flex-wrap gap-2">
 
@@ -943,7 +1108,6 @@ const EbookForm = ({
 
             </section>
 
-
             {/* =================================
                 5. COVER IMAGE
             ================================== */}
@@ -955,7 +1119,6 @@ const EbookForm = ({
                     title="eBook Cover"
                     description="Upload the cover image displayed in the digital library."
                 />
-
 
                 <div className="flex flex-wrap items-start gap-6">
 
@@ -985,7 +1148,6 @@ const EbookForm = ({
 
                     </div>
 
-
                     <div className="pt-3">
 
                         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#173D35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24574A]">
@@ -1003,7 +1165,6 @@ const EbookForm = ({
 
                         </label>
 
-
                         <p className="mt-3 text-xs text-gray-400">
                             JPG, PNG or WEBP
                         </p>
@@ -1011,7 +1172,6 @@ const EbookForm = ({
                         <p className="mt-1 text-xs text-gray-400">
                             Maximum size: 5 MB
                         </p>
-
 
                         {coverFile && (
 
@@ -1027,7 +1187,6 @@ const EbookForm = ({
 
             </section>
 
-
             {/* =================================
                 6. PDF UPLOAD
             ================================== */}
@@ -1040,13 +1199,11 @@ const EbookForm = ({
                     description="Upload the complete eBook document."
                 />
 
-
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-[#FAF9F6] px-5 py-10 text-center transition hover:border-[#173D35] hover:bg-[#E9F0EC]/40">
 
                     <div className="mb-4 rounded-full bg-[#E9F0EC] p-4 text-[#173D35]">
                         <Upload size={27} />
                     </div>
-
 
                     <p className="text-sm font-semibold text-[#173D35]">
                         Click to upload eBook PDF
@@ -1056,7 +1213,6 @@ const EbookForm = ({
                         PDF only · Maximum 30 MB
                     </p>
 
-
                     <input
                         type="file"
                         accept=".pdf,application/pdf"
@@ -1065,7 +1221,6 @@ const EbookForm = ({
                     />
 
                 </label>
-
 
                 {(pdfFile || pdfName || initialData?.pdf?.url) && (
 
@@ -1090,15 +1245,16 @@ const EbookForm = ({
                                 </p>
 
                                 <p className="text-xs text-green-600">
+
                                     {pdfFile
                                         ? `${(pdfFile.size / (1024 * 1024)).toFixed(2)} MB`
                                         : "Existing PDF document"}
+
                                 </p>
 
                             </div>
 
                         </div>
-
 
                         {pdfFile && (
 
@@ -1120,7 +1276,6 @@ const EbookForm = ({
 
                 )}
 
-
                 {isEditing && !pdfFile && (
 
                     <p className="mt-3 text-xs text-gray-500">
@@ -1130,7 +1285,6 @@ const EbookForm = ({
                 )}
 
             </section>
-
 
             {/* =================================
                 7. PUBLISHING SETTINGS
@@ -1143,7 +1297,6 @@ const EbookForm = ({
                     title="Publishing Settings"
                     description="Control the visibility and featured status of this eBook."
                 />
-
 
                 <div className="grid gap-5 sm:grid-cols-2">
 
@@ -1172,7 +1325,6 @@ const EbookForm = ({
 
                     </div>
 
-
                     <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
 
                         <div className="flex items-center gap-3">
@@ -1196,7 +1348,6 @@ const EbookForm = ({
 
                         </div>
 
-
                         <input
                             type="checkbox"
                             name="isFeatured"
@@ -1210,7 +1361,6 @@ const EbookForm = ({
                 </div>
 
             </section>
-
 
             {/* =================================
                 SUBMIT BUTTON
@@ -1227,7 +1377,6 @@ const EbookForm = ({
                     Cancel
                 </button>
 
-
                 <button
                     type="submit"
                     disabled={loading}
@@ -1237,7 +1386,11 @@ const EbookForm = ({
                     {loading ? (
 
                         <>
-                            <Loader2 size={18} className="animate-spin" />
+                            <Loader2
+                                size={18}
+                                className="animate-spin"
+                            />
+
                             Saving...
                         </>
 
@@ -1245,6 +1398,7 @@ const EbookForm = ({
 
                         <>
                             <Save size={18} />
+
                             {submitLabel}
                         </>
 

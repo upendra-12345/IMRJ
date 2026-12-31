@@ -26,6 +26,7 @@ const Ebooks = () => {
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedMonth, setSelectedMonth] = useState("");
 
   // ==========================================
   // FETCH PUBLISHED EBOOKS
@@ -115,6 +116,32 @@ const Ebooks = () => {
     });
   }, [ebooks, search, selectedCategory]);
 
+  const monthlyEbooks = useMemo(() => {
+    const groups = new Map();
+    filteredEbooks.forEach((ebook) => {
+      const dateValue = ebook.publicationDate || ebook.publishedAt;
+      const date = dateValue ? new Date(dateValue) : null;
+      if (!date || Number.isNaN(date.getTime())) return;
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(ebook);
+    });
+    return [...groups.entries()]
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([key, items]) => ({
+        key,
+        label: new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1)
+          .toLocaleDateString("en-IN", { month: "long", year: "numeric" }),
+        ebooks: items,
+      }));
+  }, [filteredEbooks]);
+
+  useEffect(() => {
+    if (!monthlyEbooks.some((month) => month.key === selectedMonth)) {
+      setSelectedMonth(monthlyEbooks[0]?.key || "");
+    }
+  }, [monthlyEbooks, selectedMonth]);
+
   // ==========================================
   // FEATURED AND OTHER EBOOKS
   // ==========================================
@@ -126,6 +153,8 @@ const Ebooks = () => {
   const remainingEbooks = filteredEbooks.filter(
     (ebook) => !ebook.isFeatured
   );
+
+  const activeMonth = monthlyEbooks.find((month) => month.key === selectedMonth);
 
   const isFiltering = Boolean(
     search.trim() || selectedCategory !== "All"
@@ -689,37 +718,37 @@ const Ebooks = () => {
                 </h3>
 
                 <p className="text-gray-500 mt-3 text-sm">
-
                   {isFiltering
                     ? `Found ${filteredEbooks.length} matching publications.`
-                    : "Browse the remaining publications in our digital library."}
-
+                    : "Browse publications grouped by their publication month."}
                 </p>
 
               </div>
 
-              {(
-                isFiltering
-                  ? filteredEbooks
-                  : remainingEbooks
-              ).length > 0 ? (
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-
-                  {(isFiltering
-                    ? filteredEbooks
-                    : remainingEbooks
-                  ).map((ebook) => (
-
-                    <EbookCard
-                      key={ebook._id}
-                      ebook={ebook}
-                    />
-
-                  ))}
-
-                </div>
-
+              {monthlyEbooks.length > 0 ? (
+                <>
+                  <div className="mb-8 flex gap-3 overflow-x-auto border-b border-[#E9E5DB] pb-3">
+                    {monthlyEbooks.map((month) => (
+                      <button
+                        key={month.key}
+                        type="button"
+                        onClick={() => setSelectedMonth(month.key)}
+                        aria-pressed={selectedMonth === month.key}
+                        className={`shrink-0 rounded-full px-5 py-3 text-sm font-semibold transition ${selectedMonth === month.key ? "bg-[#173D35] text-white" : "bg-[#FAF9F6] text-[#173D35] hover:bg-[#E9F0EC]"}`}
+                      >
+                        {month.label}
+                        <span className="ml-2 opacity-70">{month.ebooks.length}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {activeMonth?.ebooks.length ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                      {activeMonth.ebooks.map((ebook) => (
+                        <EbookCard key={ebook._id} ebook={ebook} />
+                      ))}
+                    </div>
+                  ) : null}
+                </>
               ) : (
 
                 <div className="bg-white border border-[#E9E5DB] rounded-2xl py-20 px-6 text-center">

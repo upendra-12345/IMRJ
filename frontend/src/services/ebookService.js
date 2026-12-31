@@ -85,7 +85,7 @@ const buildEbookFormData = (data) => {
         "description",
         "category",
         "publisher",
-        "publicationYear",
+        "publicationDate",
         "language",
         "isbn",
         "doi",
