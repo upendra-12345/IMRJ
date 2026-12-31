@@ -9,17 +9,12 @@ import {
 // HELPER FUNCTIONS
 // ==========================================
 
-// Validate MongoDB ID
-const isValidId = (id) => {
-    return mongoose.Types.ObjectId.isValid(id);
-};
+const isValidId = (id) =>
+    mongoose.Types.ObjectId.isValid(id);
 
-// Escape regex search input
-const escapeRegex = (value) => {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
+const escapeRegex = (value) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Create validation error
 const createError = (message, statusCode = 400) => {
     const error = new Error(message);
     error.statusCode = statusCode;
@@ -27,7 +22,59 @@ const createError = (message, statusCode = 400) => {
 };
 
 // ==========================================
-// PARSE AUTHOR INFORMATION
+// PARSE PUBLICATION DATE
+// ==========================================
+
+const parsePublicationDate = (value) => {
+    if (!value || typeof value !== "string") {
+        throw createError("Publication date is required.");
+    }
+
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (!match) {
+        throw createError(
+            "Invalid publication date. Use YYYY-MM-DD format."
+        );
+    }
+
+    const [, year, month, day] = match;
+
+    const date = new Date(
+        Date.UTC(
+            Number(year),
+            Number(month) - 1,
+            Number(day)
+        )
+    );
+
+    if (
+        date.getUTCFullYear() !== Number(year) ||
+        date.getUTCMonth() !== Number(month) - 1 ||
+        date.getUTCDate() !== Number(day)
+    ) {
+        throw createError("Invalid publication date.");
+    }
+
+    const today = new Date();
+
+    const todayUTC = Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate()
+    );
+
+    if (date.getTime() > todayUTC) {
+        throw createError(
+            "Publication date cannot be in the future."
+        );
+    }
+
+    return date;
+};
+
+// ==========================================
+// PARSE AUTHOR
 // ==========================================
 
 const parseAuthor = (author) => {
@@ -83,7 +130,7 @@ const parseKeywords = (keywords) => {
                 parsed = json;
             }
         } catch {
-            // Treat as comma-separated text
+            // Comma-separated fallback
         }
 
         if (typeof parsed === "string") {
@@ -92,7 +139,7 @@ const parseKeywords = (keywords) => {
     }
 
     if (!Array.isArray(parsed)) {
-        throw createError("Keywords must be an array or comma-separated text.");
+        throw createError("Invalid keywords.");
     }
 
     return [
@@ -110,13 +157,8 @@ const parseKeywords = (keywords) => {
 // ==========================================
 
 const parseBoolean = (value) => {
-    if (value === true || value === "true") {
-        return true;
-    }
-
-    if (value === false || value === "false") {
-        return false;
-    }
+    if (value === true || value === "true") return true;
+    if (value === false || value === "false") return false;
 
     throw createError("Invalid boolean value.");
 };
@@ -144,8 +186,7 @@ const getFileData = (file) => {
 
     const url = file.path || file.secure_url;
 
-    const publicId =
-        file.filename || file.public_id;
+    const publicId = file.filename || file.public_id;
 
     if (!url || !publicId) {
         throw new Error("Invalid Cloudinary upload response.");
@@ -168,24 +209,10 @@ const removeCloudinaryFile = async (
     if (!publicId) return;
 
     try {
-        const result = await deleteCloudinaryFile(
+        return await deleteCloudinaryFile(
             publicId,
             resourceType
         );
-
-        if (
-            result &&
-            !["ok", "not found"].includes(result.result)
-        ) {
-            console.error(
-                "Cloudinary deletion unsuccessful:",
-                publicId,
-                result
-            );
-        }
-
-        return result;
-
     } catch (error) {
         console.error(
             "Cloudinary cleanup failed:",
@@ -198,31 +225,21 @@ const removeCloudinaryFile = async (
 };
 
 // ==========================================
-// CLEANUP NEWLY UPLOADED FILES
+// CLEANUP NEW UPLOADS
 // ==========================================
 
 const cleanupUploadedFiles = async (files) => {
     const resources = [
-        {
-            file: getUploadedFile(files, "ebook"),
-            type: "raw",
-        },
-        {
-            file: getUploadedFile(files, "cover"),
-            type: "image",
-        },
-        {
-            file: getUploadedFile(files, "authorImage"),
-            type: "image",
-        },
+        { file: getUploadedFile(files, "ebook"), type: "raw" },
+        { file: getUploadedFile(files, "cover"), type: "image" },
+        { file: getUploadedFile(files, "authorImage"), type: "image" },
     ];
 
     await Promise.all(
         resources.map(({ file, type }) => {
             if (!file) return Promise.resolve();
 
-            const publicId =
-                file.filename || file.public_id;
+            const publicId = file.filename || file.public_id;
 
             return removeCloudinaryFile(publicId, type);
         })
@@ -230,14 +247,10 @@ const cleanupUploadedFiles = async (files) => {
 };
 
 // ==========================================
-// VALIDATION ERROR HANDLING
+// ERROR HANDLER
 // ==========================================
 
-const handleControllerError = (
-    res,
-    error,
-    operation
-) => {
+const handleControllerError = (res, error, operation) => {
     console.error(`${operation} error:`, error);
 
     if (
@@ -252,10 +265,9 @@ const handleControllerError = (
 
     return res.status(error.statusCode || 500).json({
         success: false,
-        message:
-            error.statusCode
-                ? error.message
-                : "An unexpected server error occurred.",
+        message: error.statusCode
+            ? error.message
+            : "An unexpected server error occurred.",
     });
 };
 
@@ -270,7 +282,7 @@ export const createEbook = async (req, res) => {
             description,
             category,
             publisher,
-            publicationYear,
+            publicationDate,
             language,
             isbn,
             doi,
@@ -282,40 +294,22 @@ export const createEbook = async (req, res) => {
         const files = req.files || {};
 
         const pdfFile = getUploadedFile(files, "ebook");
-
-        const coverFile = getUploadedFile(
-            files,
-            "cover"
-        );
-
-        const authorFile = getUploadedFile(
-            files,
-            "authorImage"
-        );
-
-        // PDF validation
+        const coverFile = getUploadedFile(files, "cover");
+        const authorFile = getUploadedFile(files, "authorImage");
 
         if (!pdfFile) {
             throw createError("Ebook PDF is required.");
         }
 
-        // Author validation
-
         const author = parseAuthor(req.body.author);
 
-        // Keywords
+        const parsedDate = parsePublicationDate(publicationDate);
 
         const parsedKeywords = parseKeywords(keywords);
 
-        // File information
-
         const pdf = getFileData(pdfFile);
-
         const cover = getFileData(coverFile);
-
         const authorImage = getFileData(authorFile);
-
-        // Create document
 
         const ebook = await Ebook.create({
             title,
@@ -329,10 +323,9 @@ export const createEbook = async (req, res) => {
 
             publisher,
 
-            publicationYear:
-                publicationYear === ""
-                    ? undefined
-                    : publicationYear,
+            publicationDate: parsedDate,
+
+            publicationYear: parsedDate.getUTCFullYear(),
 
             language,
             isbn,
@@ -385,7 +378,7 @@ export const getPublishedEbooks = async (req, res) => {
             search,
             category,
             page = 1,
-            limit = 12,
+            limit = 50,
         } = req.query;
 
         const currentPage = Math.max(
@@ -394,12 +387,16 @@ export const getPublishedEbooks = async (req, res) => {
         );
 
         const pageSize = Math.min(
-            50,
-            Math.max(1, parseInt(limit, 10) || 12)
+            100,
+            Math.max(1, parseInt(limit, 10) || 50)
         );
 
         const filter = {
             status: "Published",
+            publicationDate: {
+                $exists: true,
+                $ne: null,
+            },
         };
 
         if (category?.trim()) {
@@ -407,24 +404,27 @@ export const getPublishedEbooks = async (req, res) => {
         }
 
         if (search?.trim()) {
-            const searchRegex = new RegExp(
+            const regex = new RegExp(
                 escapeRegex(search.trim()),
                 "i"
             );
 
             filter.$or = [
-                { title: searchRegex },
-                { description: searchRegex },
-                { category: searchRegex },
-                { "author.name": searchRegex },
-                { keywords: searchRegex },
+                { title: regex },
+                { description: regex },
+                { category: regex },
+                { "author.name": regex },
+                { keywords: regex },
             ];
         }
 
         const [ebooks, total] = await Promise.all([
             Ebook.find(filter)
                 .select("-pdf.publicId")
-                .sort({ createdAt: -1 })
+                .sort({
+                    publicationDate: -1,
+                    createdAt: -1,
+                })
                 .skip((currentPage - 1) * pageSize)
                 .limit(pageSize)
                 .lean(),
@@ -441,12 +441,8 @@ export const getPublishedEbooks = async (req, res) => {
                 page: currentPage,
                 limit: pageSize,
                 totalPages: Math.ceil(total / pageSize),
-
-                hasNextPage:
-                    currentPage * pageSize < total,
-
-                hasPrevPage:
-                    currentPage > 1,
+                hasNextPage: currentPage * pageSize < total,
+                hasPrevPage: currentPage > 1,
             },
         });
 
@@ -497,26 +493,29 @@ export const getAllEbooks = async (req, res) => {
         }
 
         if (search?.trim()) {
-            const searchRegex = new RegExp(
+            const regex = new RegExp(
                 escapeRegex(search.trim()),
                 "i"
             );
 
             filter.$or = [
-                { title: searchRegex },
-                { description: searchRegex },
-                { category: searchRegex },
-                { "author.name": searchRegex },
-                { publisher: searchRegex },
-                { isbn: searchRegex },
-                { doi: searchRegex },
-                { keywords: searchRegex },
+                { title: regex },
+                { description: regex },
+                { category: regex },
+                { "author.name": regex },
+                { publisher: regex },
+                { isbn: regex },
+                { doi: regex },
+                { keywords: regex },
             ];
         }
 
         const [ebooks, total] = await Promise.all([
             Ebook.find(filter)
-                .sort({ createdAt: -1 })
+                .sort({
+                    publicationDate: -1,
+                    createdAt: -1,
+                })
                 .skip((currentPage - 1) * pageSize)
                 .limit(pageSize)
                 .lean(),
@@ -589,14 +588,13 @@ export const getEbookById = async (req, res) => {
 };
 
 // ==========================================
-// 5. GET SINGLE EBOOK BY ID (ADMIN)
+// 5. GET SINGLE EBOOK (ADMIN)
 // ==========================================
 
 export const getAdminEbookById = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Validate MongoDB ID
         if (!isValidId(id)) {
             return res.status(400).json({
                 success: false,
@@ -604,10 +602,8 @@ export const getAdminEbookById = async (req, res) => {
             });
         }
 
-        // Fetch ebook regardless of publication status
         const ebook = await Ebook.findById(id).lean();
 
-        // Check existence
         if (!ebook) {
             return res.status(404).json({
                 success: false,
@@ -624,64 +620,42 @@ export const getAdminEbookById = async (req, res) => {
         return handleControllerError(
             res,
             error,
-            "Get admin ebook by ID"
+            "Get admin ebook"
         );
     }
 };
 
 // ==========================================
-// 6. UPDATE EBOOK (ADMIN)
+// 6. UPDATE EBOOK
 // ==========================================
 
 export const updateEbook = async (req, res) => {
+    const files = req.files || {};
+
+    const newFiles = [];
+    const oldFiles = [];
+
     try {
         const { id } = req.params;
 
-        const files = req.files || {};
-
         if (!isValidId(id)) {
-            await cleanupUploadedFiles(files);
-
-            return res.status(400).json({
-                success: false,
-                message: "Invalid ebook ID.",
-            });
+            throw createError("Invalid ebook ID.", 400);
         }
 
         const ebook = await Ebook.findById(id);
 
         if (!ebook) {
-            await cleanupUploadedFiles(files);
-
-            return res.status(404).json({
-                success: false,
-                message: "Ebook not found.",
-            });
+            throw createError("Ebook not found.", 404);
         }
 
-        const pdfFile = getUploadedFile(
-            files,
-            "ebook"
-        );
-
-        const coverFile = getUploadedFile(
-            files,
-            "cover"
-        );
-
-        const authorFile = getUploadedFile(
-            files,
-            "authorImage"
-        );
+        const pdfFile = getUploadedFile(files, "ebook");
+        const coverFile = getUploadedFile(files, "cover");
+        const authorFile = getUploadedFile(files, "authorImage");
 
         const updateData = {};
 
-        const unsetData = {};
-
-        const oldFiles = [];
-
         // ==================================
-        // ALLOWED FIELDS
+        // TEXT FIELDS
         // ==================================
 
         const allowedFields = [
@@ -700,24 +674,35 @@ export const updateEbook = async (req, res) => {
             }
         });
 
-        // Publication year
+        // ==================================
+        // PUBLICATION DATE AND YEAR
+        // ==================================
 
-        if (req.body.publicationYear !== undefined) {
-            if (req.body.publicationYear === "") {
-                unsetData.publicationYear = 1;
-            } else {
-                updateData.publicationYear =
-                    req.body.publicationYear;
-            }
+        if (req.body.publicationDate !== undefined) {
+            const parsedDate = parsePublicationDate(
+                req.body.publicationDate
+            );
+
+            updateData.publicationDate = parsedDate;
+
+            updateData.publicationYear =
+                parsedDate.getUTCFullYear();
+
+        } else {
+            // Preserve existing publication date/year
+            updateData.publicationYear =
+                ebook.publicationDate
+                    ? new Date(ebook.publicationDate).getUTCFullYear()
+                    : ebook.publicationYear;
         }
 
-        // Status
+        // ==================================
+        // STATUS
+        // ==================================
 
         if (req.body.status !== undefined) {
             if (
-                !["Draft", "Published"].includes(
-                    req.body.status
-                )
+                !["Draft", "Published"].includes(req.body.status)
             ) {
                 throw createError("Invalid ebook status.");
             }
@@ -725,7 +710,9 @@ export const updateEbook = async (req, res) => {
             updateData.status = req.body.status;
         }
 
-        // Featured
+        // ==================================
+        // FEATURED
+        // ==================================
 
         if (req.body.isFeatured !== undefined) {
             updateData.isFeatured = parseBoolean(
@@ -734,13 +721,11 @@ export const updateEbook = async (req, res) => {
         }
 
         // ==================================
-        // UPDATE AUTHOR
+        // AUTHOR
         // ==================================
 
         if (req.body.author !== undefined) {
-            const author = parseAuthor(
-                req.body.author
-            );
+            const author = parseAuthor(req.body.author);
 
             updateData.author = {
                 ...ebook.author.toObject(),
@@ -750,7 +735,7 @@ export const updateEbook = async (req, res) => {
         }
 
         // ==================================
-        // UPDATE KEYWORDS
+        // KEYWORDS
         // ==================================
 
         if (req.body.keywords !== undefined) {
@@ -760,107 +745,92 @@ export const updateEbook = async (req, res) => {
         }
 
         // ==================================
-        // REPLACE PDF
+        // PDF
         // ==================================
 
         if (pdfFile) {
+            const pdf = getFileData(pdfFile);
+
+            newFiles.push({
+                publicId: pdf.publicId,
+                type: "raw",
+            });
+
             if (ebook.pdf?.publicId) {
                 oldFiles.push({
                     publicId: ebook.pdf.publicId,
-                    resourceType: "raw",
+                    type: "raw",
                 });
             }
-
-            const pdf = getFileData(pdfFile);
 
             updateData.pdf = {
                 ...pdf,
                 format: "pdf",
-                size:
-                    pdfFile.bytes ||
-                    pdfFile.size ||
-                    0,
+                size: pdfFile.bytes || pdfFile.size || 0,
             };
         }
 
         // ==================================
-        // REPLACE COVER IMAGE
+        // COVER
         // ==================================
 
         if (coverFile) {
+            const cover = getFileData(coverFile);
+
+            newFiles.push({
+                publicId: cover.publicId,
+                type: "image",
+            });
+
             if (ebook.coverImage?.publicId) {
                 oldFiles.push({
                     publicId: ebook.coverImage.publicId,
-                    resourceType: "image",
+                    type: "image",
                 });
             }
 
-            updateData.coverImage = getFileData(
-                coverFile
-            );
+            updateData.coverImage = cover;
         }
 
         // ==================================
-        // REPLACE AUTHOR IMAGE
+        // AUTHOR IMAGE
         // ==================================
 
         if (authorFile) {
+            const authorImage = getFileData(authorFile);
+
+            newFiles.push({
+                publicId: authorImage.publicId,
+                type: "image",
+            });
+
             if (ebook.author?.image?.publicId) {
                 oldFiles.push({
                     publicId: ebook.author.image.publicId,
-                    resourceType: "image",
+                    type: "image",
                 });
             }
 
-            if (!updateData.author) {
-                updateData.author = ebook.author.toObject();
-            }
-
-            updateData.author.image = getFileData(
-                authorFile
-            );
+            updateData.author = {
+                ...(updateData.author || ebook.author.toObject()),
+                image: authorImage,
+            };
         }
 
         // ==================================
-        // UPDATE MONGODB
+        // SAVE UPDATE
         // ==================================
 
-        const updateQuery = {
-            $set: updateData,
-        };
+        Object.assign(ebook, updateData);
 
-        if (Object.keys(unsetData).length > 0) {
-            updateQuery.$unset = unsetData;
-        }
+        const updatedEbook = await ebook.save();
 
-        const updatedEbook = await Ebook.findByIdAndUpdate(
-            id,
-            updateQuery,
-            {
-                returnDocument: "after",
-                runValidators: true,
-            }
-        );
-
-        if (!updatedEbook) {
-            await cleanupUploadedFiles(files);
-
-            return res.status(404).json({
-                success: false,
-                message: "Ebook not found.",
-            });
-        }
-
-        // ==================================
-        // DELETE OLD CLOUDINARY FILES
-        // AFTER SUCCESSFUL DB UPDATE
-        // ==================================
-
+        // Delete old Cloudinary assets only after successful save
         await Promise.all(
             oldFiles.map((file) =>
                 removeCloudinaryFile(
                     file.publicId,
-                    file.resourceType
+                    file.type
                 )
             )
         );
@@ -872,7 +842,7 @@ export const updateEbook = async (req, res) => {
         });
 
     } catch (error) {
-        await cleanupUploadedFiles(req.files);
+        await cleanupUploadedFiles(files);
 
         return handleControllerError(
             res,
@@ -883,7 +853,7 @@ export const updateEbook = async (req, res) => {
 };
 
 // ==========================================
-// 6. DELETE EBOOK
+// 7. DELETE EBOOK
 // ==========================================
 
 export const deleteEbook = async (req, res) => {
@@ -906,27 +876,12 @@ export const deleteEbook = async (req, res) => {
             });
         }
 
-        // Delete MongoDB document
-
         await Ebook.findByIdAndDelete(id);
 
-        // Delete Cloudinary assets
-
         await Promise.all([
-            removeCloudinaryFile(
-                ebook.pdf?.publicId,
-                "raw"
-            ),
-
-            removeCloudinaryFile(
-                ebook.coverImage?.publicId,
-                "image"
-            ),
-
-            removeCloudinaryFile(
-                ebook.author?.image?.publicId,
-                "image"
-            ),
+            removeCloudinaryFile(ebook.pdf?.publicId, "raw"),
+            removeCloudinaryFile(ebook.coverImage?.publicId, "image"),
+            removeCloudinaryFile(ebook.author?.image?.publicId, "image"),
         ]);
 
         return res.status(200).json({
@@ -944,13 +899,12 @@ export const deleteEbook = async (req, res) => {
 };
 
 // ==========================================
-// 7. UPDATE EBOOK STATUS
+// 8. UPDATE EBOOK STATUS
 // ==========================================
 
 export const updateEbookStatus = async (req, res) => {
     try {
         const { id } = req.params;
-
         const { status } = req.body;
 
         if (!isValidId(id)) {
@@ -960,25 +914,14 @@ export const updateEbookStatus = async (req, res) => {
             });
         }
 
-        if (
-            !["Draft", "Published"].includes(status)
-        ) {
+        if (!["Draft", "Published"].includes(status)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid ebook status.",
             });
         }
 
-        const ebook = await Ebook.findByIdAndUpdate(
-            id,
-            {
-                $set: { status },
-            },
-            {
-                returnDocument: "after",
-                runValidators: true,
-            }
-        );
+        const ebook = await Ebook.findById(id);
 
         if (!ebook) {
             return res.status(404).json({
@@ -987,12 +930,21 @@ export const updateEbookStatus = async (req, res) => {
             });
         }
 
+        if (!ebook.publicationDate) {
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Add a publication date before publishing this ebook.",
+            });
+        }
+
+        ebook.status = status;
+
+        await ebook.save();
+
         return res.status(200).json({
             success: true,
-
-            message:
-                `Ebook ${status.toLowerCase()} successfully.`,
-
+            message: `Ebook ${status.toLowerCase()} successfully.`,
             ebook,
         });
 
@@ -1006,13 +958,12 @@ export const updateEbookStatus = async (req, res) => {
 };
 
 // ==========================================
-// 8. FEATURE / UNFEATURE EBOOK
+// 9. FEATURE / UNFEATURE EBOOK
 // ==========================================
 
 export const toggleFeaturedEbook = async (req, res) => {
     try {
         const { id } = req.params;
-
         const { isFeatured } = req.body;
 
         if (!isValidId(id)) {
@@ -1031,9 +982,7 @@ export const toggleFeaturedEbook = async (req, res) => {
 
         const ebook = await Ebook.findByIdAndUpdate(
             id,
-            {
-                $set: { isFeatured },
-            },
+            { $set: { isFeatured } },
             {
                 returnDocument: "after",
                 runValidators: true,
@@ -1049,11 +998,9 @@ export const toggleFeaturedEbook = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-
             message: isFeatured
                 ? "Ebook featured successfully."
                 : "Ebook removed from featured list.",
-
             ebook,
         });
 

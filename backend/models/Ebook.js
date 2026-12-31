@@ -151,6 +151,11 @@ const ebookSchema = new mongoose.Schema(
       default: "",
     },
 
+    // ==========================================
+    // PUBLICATION YEAR
+    // Automatically synchronized with publicationDate
+    // ==========================================
+
     publicationYear: {
       type: Number,
       min: [1900, "Publication year must be 1900 or later."],
@@ -163,6 +168,32 @@ const ebookSchema = new mongoose.Schema(
         message: "Publication year must be a valid integer.",
       },
       default: undefined,
+    },
+
+    // ==========================================
+    // PUBLICATION DATE
+    // Used for monthly and yearly archive grouping
+    // ==========================================
+
+    publicationDate: {
+      type: Date,
+      required: [true, "Publication date is required."],
+
+      validate: {
+        validator: function (date) {
+          if (!date) return false;
+
+          const timestamp = new Date(date).getTime();
+
+          return (
+            !Number.isNaN(timestamp) &&
+            timestamp <= Date.now()
+          );
+        },
+
+        message:
+          "Publication date must be valid and cannot be in the future.",
+      },
     },
 
     language: {
@@ -239,15 +270,49 @@ const ebookSchema = new mongoose.Schema(
 );
 
 // ==========================================
+// AUTOMATIC PUBLICATION YEAR SYNCHRONIZATION
+// ==========================================
+
+ebookSchema.pre("validate", function () {
+  if (this.publicationDate) {
+    const date = new Date(this.publicationDate);
+
+    if (!Number.isNaN(date.getTime())) {
+      this.publicationYear = date.getUTCFullYear();
+    }
+  }
+});
+
+// ==========================================
 // INDEXES
 // ==========================================
 
-ebookSchema.index({ status: 1, createdAt: -1 });
+// Public archive: latest publication first
+ebookSchema.index({
+  status: 1,
+  publicationDate: -1,
+});
 
-ebookSchema.index({ isFeatured: 1, status: 1 });
+// Yearly and monthly archive queries
+ebookSchema.index({
+  status: 1,
+  publicationYear: -1,
+  publicationDate: -1,
+});
 
-ebookSchema.index({ category: 1, status: 1 });
+// Featured eBooks
+ebookSchema.index({
+  isFeatured: 1,
+  status: 1,
+});
 
+// Category filtering
+ebookSchema.index({
+  category: 1,
+  status: 1,
+});
+
+// Text search
 ebookSchema.index({
   title: "text",
   description: "text",
